@@ -1,0 +1,7 @@
+# Aster initially builds selected overlay entrypoints only.  The first set is
+# enabled after the hosted platform configuration is validated.
+set(TARGET_LLVMLIBC_ENTRYPOINTS
+    # Required only to materialize LLVM-libc's external-errno dependency node.
+    # The initial Aster object set does not build or install this entrypoint.
+    libc.src.errno.errno
+)

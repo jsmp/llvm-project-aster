@@ -1,0 +1,10 @@
+add_object_library(
+  aster_util
+  SRCS
+    exit.cpp
+  HDRS
+    io.h
+  DEPENDS
+    libc.src.__support.common
+    libc.src.__support.CPP.string_view
+)

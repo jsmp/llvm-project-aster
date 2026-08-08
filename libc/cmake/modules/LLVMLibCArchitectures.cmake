@@ -60,6 +60,12 @@ function(get_arch_and_system_from_triple triple arch_var sys_var)
   set(${arch_var} ${target_arch} PARENT_SCOPE)
   list(GET triple_comps ${system_index} target_sys)
 
+  # Aster's canonical three-component triple uses an unknown vendor.
+  list(GET triple_comps -1 target_last_component)
+  if(target_last_component STREQUAL "aster")
+    set(target_sys "aster")
+  endif()
+
   # Correcting OS name for Apple's systems.
   if(target_sys STREQUAL "apple")
     list(GET triple_comps 2 target_sys)
@@ -192,6 +198,8 @@ if(LIBC_TARGET_OS STREQUAL "baremetal")
   set(LIBC_TARGET_OS_IS_BAREMETAL TRUE)
 elseif(LIBC_TARGET_OS STREQUAL "linux")
   set(LIBC_TARGET_OS_IS_LINUX TRUE)
+elseif(LIBC_TARGET_OS STREQUAL "aster")
+  set(LIBC_TARGET_OS_IS_ASTER TRUE)
 elseif(LIBC_TARGET_OS STREQUAL "poky" OR LIBC_TARGET_OS STREQUAL "suse" OR
        LIBC_TARGET_OS STREQUAL "redhat")
   # poky are custom Linux-base systems created by yocto. Since these are Linux

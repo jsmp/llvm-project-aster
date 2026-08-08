@@ -1,0 +1,2 @@
+# Aster owns its public headers; LLVM-libc is built in overlay/object mode.
+set(TARGET_PUBLIC_HEADERS)
