@@ -1,0 +1,53 @@
+//===--- Aster.h - Aster ToolChain Implementations ------------*- C++ -*-===//
+
+#ifndef LLVM_CLANG_LIB_DRIVER_TOOLCHAINS_ASTER_H
+#define LLVM_CLANG_LIB_DRIVER_TOOLCHAINS_ASTER_H
+
+#include "Gnu.h"
+#include "clang/Basic/LangOptions.h"
+
+namespace clang::driver {
+namespace tools::aster {
+class LLVM_LIBRARY_VISIBILITY Linker final : public Tool {
+public:
+  Linker(const ToolChain &TC) : Tool("aster::Linker", "ld.lld", TC) {}
+  bool hasIntegratedCPP() const override { return false; }
+  bool isLinkJob() const override { return true; }
+  void ConstructJob(Compilation &C, const JobAction &JA,
+                    const InputInfo &Output, const InputInfoList &Inputs,
+                    const llvm::opt::ArgList &Args,
+                    const char *LinkingOutput) const override;
+};
+} // namespace tools::aster
+
+namespace toolchains {
+class LLVM_LIBRARY_VISIBILITY Aster : public Generic_ELF {
+public:
+  Aster(const Driver &D, const llvm::Triple &Triple,
+        const llvm::opt::ArgList &Args);
+
+  bool HasNativeLLVMSupport() const override { return true; }
+  bool isPICDefault() const override { return false; }
+  bool isPIEDefault(const llvm::opt::ArgList &) const override { return true; }
+  bool isPICDefaultForced() const override { return false; }
+  RuntimeLibType GetDefaultRuntimeLibType() const override {
+    return ToolChain::RLT_CompilerRT;
+  }
+  CXXStdlibType GetDefaultCXXStdlibType() const override {
+    return ToolChain::CST_Libcxx;
+  }
+  const char *getDefaultLinker() const override { return "ld.lld"; }
+  LangOptions::StackProtectorMode
+  GetDefaultStackProtectorLevel(bool) const override {
+    return LangOptions::SSPOff;
+  }
+  void AddClangSystemIncludeArgs(const llvm::opt::ArgList &DriverArgs,
+                                 llvm::opt::ArgStringList &CC1Args) const override;
+
+protected:
+  Tool *buildLinker() const override;
+};
+} // namespace toolchains
+} // namespace clang::driver
+
+#endif

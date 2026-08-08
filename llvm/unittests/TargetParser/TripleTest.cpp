@@ -78,6 +78,13 @@ TEST(TripleTest, BasicParsing) {
 TEST(TripleTest, ParsedIDs) {
   Triple T;
 
+  T = Triple("x86_64-unknown-aster");
+  EXPECT_EQ(Triple::x86_64, T.getArch());
+  EXPECT_EQ(Triple::UnknownVendor, T.getVendor());
+  EXPECT_EQ(Triple::Aster, T.getOS());
+  EXPECT_TRUE(T.isOSAster());
+  EXPECT_EQ("x86_64-unknown-aster", T.normalize());
+
   T = Triple("i386-apple-darwin");
   EXPECT_EQ(Triple::x86, T.getArch());
   EXPECT_EQ(Triple::Apple, T.getVendor());
@@ -2753,6 +2760,7 @@ TEST(TripleTest, CheckValidOSVersion) {
 }
 
 TEST(TripleTest, FileFormat) {
+  EXPECT_EQ(Triple::ELF, Triple("x86_64-unknown-aster").getObjectFormat());
   EXPECT_EQ(Triple::ELF, Triple("i686-unknown-linux-gnu").getObjectFormat());
   EXPECT_EQ(Triple::ELF, Triple("i686-unknown-freebsd").getObjectFormat());
   EXPECT_EQ(Triple::ELF, Triple("i686-unknown-netbsd").getObjectFormat());

@@ -318,6 +318,7 @@ StringRef Triple::getOSTypeName(OSType Kind) {
   case NVCL: return "nvcl";
   case NetBSD: return "netbsd";
   case OpenBSD: return "openbsd";
+  case Aster: return "aster";
   case PS4: return "ps4";
   case PS5: return "ps5";
   case RTEMS: return "rtems";
@@ -720,6 +721,7 @@ static Triple::OSType parseOS(StringRef OSName) {
       .StartsWith("managarm", Triple::Managarm)
       .StartsWith("netbsd", Triple::NetBSD)
       .StartsWith("openbsd", Triple::OpenBSD)
+      .StartsWith("aster", Triple::Aster)
       .StartsWith("solaris", Triple::Solaris)
       .StartsWith("uefi", Triple::UEFI)
       .StartsWith("win32", Triple::Win32)

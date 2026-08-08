@@ -8,6 +8,7 @@
 
 #include "clang/Driver/Driver.h"
 #include "ToolChains/AIX.h"
+#include "ToolChains/Aster.h"
 #include "ToolChains/AMDGPU.h"
 #include "ToolChains/AMDGPUOpenMP.h"
 #include "ToolChains/AVR.h"
@@ -6823,6 +6824,9 @@ const ToolChain &Driver::getToolChain(const ArgList &Args,
   auto &TC = ToolChains[Target.str()];
   if (!TC) {
     switch (Target.getOS()) {
+    case llvm::Triple::Aster:
+      TC = std::make_unique<toolchains::Aster>(*this, Target, Args);
+      break;
     case llvm::Triple::AIX:
       TC = std::make_unique<toolchains::AIX>(*this, Target, Args);
       break;

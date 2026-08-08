@@ -220,6 +220,7 @@ public:
     Managarm,
     NetBSD,
     OpenBSD,
+    Aster,
     Solaris,
     UEFI,
     Win32,
@@ -654,6 +655,8 @@ public:
   bool isOSOpenBSD() const {
     return getOS() == Triple::OpenBSD;
   }
+
+  bool isOSAster() const { return getOS() == Triple::Aster; }
 
   bool isOSFreeBSD() const {
     return getOS() == Triple::FreeBSD;
