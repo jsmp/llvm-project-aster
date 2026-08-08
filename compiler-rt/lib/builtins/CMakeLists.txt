@@ -237,7 +237,8 @@ option(COMPILER_RT_EXCLUDE_LIBC_PROVIDED_ARM_AEABI_BUILTINS
   "Skip the standard C library provided arm aeabi builtins from compiler-rt)"
   Off)
 
-if(NOT FUCHSIA AND NOT COMPILER_RT_BAREMETAL_BUILD AND NOT COMPILER_RT_GPU_BUILD)
+if(NOT FUCHSIA AND NOT "${CMAKE_SYSTEM_NAME}" STREQUAL "Aster" AND
+   NOT COMPILER_RT_BAREMETAL_BUILD AND NOT COMPILER_RT_GPU_BUILD)
   set(GENERIC_SOURCES
     ${GENERIC_SOURCES}
     emutls.c
@@ -925,8 +926,11 @@ else ()
     if(COMPILER_RT_BUILTINS_HIDE_SYMBOLS)
       append_list_if(COMPILER_RT_HAS_VISIBILITY_HIDDEN_FLAG -fvisibility=hidden BUILTIN_CFLAGS)
     endif()
-    if(NOT COMPILER_RT_DEBUG)
+    if(NOT COMPILER_RT_DEBUG AND NOT "${CMAKE_SYSTEM_NAME}" STREQUAL "Aster")
       append_list_if(COMPILER_RT_HAS_OMIT_FRAME_POINTER_FLAG -fomit-frame-pointer BUILTIN_CFLAGS)
+    endif()
+    if("${CMAKE_SYSTEM_NAME}" STREQUAL "Aster")
+      list(APPEND BUILTIN_CFLAGS -fno-omit-frame-pointer -msse2)
     endif()
   endif()
 

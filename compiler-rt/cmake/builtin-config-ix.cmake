@@ -113,6 +113,10 @@ set(ALL_BUILTIN_SUPPORTED_ARCH
   ${RISCV32} ${RISCV64} ${S390X} ${SPARC} ${SPARCV9}
   ${WASM32} ${WASM64} ${VE} ${LOONGARCH64} ${M68K})
 
+if(OS_NAME STREQUAL "Aster")
+  set(ALL_BUILTIN_SUPPORTED_ARCH ${X86_64})
+endif()
+
 include(CompilerRTUtils)
 include(CompilerRTDarwinUtils)
 

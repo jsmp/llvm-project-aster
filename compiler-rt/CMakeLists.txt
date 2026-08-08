@@ -93,6 +93,22 @@ mark_as_advanced(COMPILER_RT_SCUDO_STANDALONE_BUILD_SHARED)
 option(COMPILER_RT_BUILD_SCUDO_STANDALONE_WITH_LLVM_LIBC "Build SCUDO standalone with LLVM's libc headers" OFF)
 mark_as_advanced(COMPILER_RT_BUILD_SCUDO_STANDALONE_WITH_LLVM_LIBC)
 
+# Aster initially supports only the x86_64 builtins archive.  Keep every
+# runtime that needs a larger OS interface out of an Aster runtime build.
+if("${CMAKE_SYSTEM_NAME}" STREQUAL "Aster")
+  set(COMPILER_RT_BUILD_BUILTINS ON CACHE BOOL "Build builtins" FORCE)
+  set(COMPILER_RT_BUILD_SANITIZERS OFF CACHE BOOL "Build sanitizers" FORCE)
+  set(COMPILER_RT_BUILD_XRAY OFF CACHE BOOL "Build xray" FORCE)
+  set(COMPILER_RT_BUILD_LIBFUZZER OFF CACHE BOOL "Build libFuzzer" FORCE)
+  set(COMPILER_RT_BUILD_PROFILE OFF CACHE BOOL "Build profile runtime" FORCE)
+  set(COMPILER_RT_BUILD_CTX_PROFILE OFF CACHE BOOL "Build ctx profile runtime" FORCE)
+  set(COMPILER_RT_BUILD_MEMPROF OFF CACHE BOOL "Build memory profiling runtime" FORCE)
+  set(COMPILER_RT_BUILD_ORC OFF CACHE BOOL "Build ORC runtime" FORCE)
+  set(COMPILER_RT_BUILD_GWP_ASAN OFF CACHE BOOL "Build GWP-ASan" FORCE)
+  set(COMPILER_RT_BUILD_SCUDO_STANDALONE_WITH_LLVM_LIBC OFF CACHE BOOL
+      "Build SCUDO standalone with LLVM's libc headers" FORCE)
+endif()
+
 if(FUCHSIA)
   set(COMPILER_RT_HWASAN_WITH_INTERCEPTORS_DEFAULT OFF)
 else()
