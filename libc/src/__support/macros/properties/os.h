@@ -29,7 +29,7 @@
 #define LIBC_TARGET_OS_IS_FUCHSIA
 #endif
 
-#if defined(__aster__)
+#if defined(__aster__) && !defined(LIBC_TARGET_OS_IS_ASTER)
 #define LIBC_TARGET_OS_IS_ASTER
 #endif
 
