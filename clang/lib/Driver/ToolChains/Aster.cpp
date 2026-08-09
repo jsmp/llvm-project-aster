@@ -58,8 +58,13 @@ void aster::Linker::ConstructJob(Compilation &C, const JobAction &JA,
 
   if (!Args.hasArg(options::OPT_nostdlib, options::OPT_nostartfiles,
                    options::OPT_r)) {
-    if (!Shared)
-      CmdArgs.push_back(Args.MakeArgString(D.SysRoot + "/usr/lib/crt0.o"));
+    if (!Shared) {
+      const char *Crt0 = Static ? "/usr/lib/crt0_static.o"
+                                : "/usr/lib/crt0.o";
+      CmdArgs.push_back(Args.MakeArgString(D.SysRoot + Crt0));
+    }
+    CmdArgs.push_back(
+        Args.MakeArgString(D.SysRoot + "/usr/lib/aster_elf_note.o"));
     CmdArgs.push_back(Args.MakeArgString(D.SysRoot + "/usr/lib/crti.o"));
     CmdArgs.push_back(Args.MakeArgString(D.SysRoot + "/usr/lib/crtbegin.o"));
   }
