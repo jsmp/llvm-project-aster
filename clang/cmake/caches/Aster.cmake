@@ -1,0 +1,56 @@
+# Canonical host toolchain configuration for the Aster target.
+
+get_filename_component(ASTER_LLVM_SOURCE_DIR
+  "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
+set(CMAKE_INSTALL_PREFIX
+  "${ASTER_LLVM_SOURCE_DIR}/build/aster-toolchain/install" CACHE PATH "")
+set(CMAKE_BUILD_TYPE Release CACHE STRING "")
+set(LLVM_ENABLE_PROJECTS "clang;lld" CACHE STRING "")
+set(LLVM_ENABLE_RUNTIMES "compiler-rt" CACHE STRING "")
+set(LLVM_TARGETS_TO_BUILD "X86" CACHE STRING "")
+set(LLVM_INCLUDE_BENCHMARKS OFF CACHE BOOL "")
+set(LLVM_INCLUDE_DOCS OFF CACHE BOOL "")
+set(LLVM_INCLUDE_EXAMPLES OFF CACHE BOOL "")
+set(LLVM_INCLUDE_TESTS OFF CACHE BOOL "")
+set(LLVM_ENABLE_Z3_SOLVER OFF CACHE BOOL "")
+set(LLVM_INSTALL_TOOLCHAIN_ONLY ON CACHE BOOL "")
+set(CLANG_VENDOR Aster CACHE STRING "")
+
+set(LLVM_BUILTIN_TARGETS "x86_64-unknown-aster" CACHE STRING "")
+set(BUILTINS_x86_64-unknown-aster_CMAKE_SYSTEM_NAME Aster CACHE STRING "")
+set(BUILTINS_x86_64-unknown-aster_CMAKE_MODULE_PATH
+    "${ASTER_LLVM_SOURCE_DIR}/cmake/Modules" CACHE STRING "")
+set(BUILTINS_x86_64-unknown-aster_CMAKE_C_COMPILER_TARGET
+    "x86_64-unknown-aster" CACHE STRING "")
+set(BUILTINS_x86_64-unknown-aster_CMAKE_CXX_COMPILER_TARGET
+    "x86_64-unknown-aster" CACHE STRING "")
+set(BUILTINS_x86_64-unknown-aster_CMAKE_ASM_COMPILER_TARGET
+    "x86_64-unknown-aster" CACHE STRING "")
+set(BUILTINS_x86_64-unknown-aster_CMAKE_C_FLAGS
+    "-ffreestanding" CACHE STRING "")
+set(BUILTINS_x86_64-unknown-aster_COMPILER_RT_BAREMETAL_BUILD ON CACHE BOOL "")
+set(BUILTINS_x86_64-unknown-aster_COMPILER_RT_HAS_G_FLAG ON CACHE BOOL "")
+
+set(COMPILER_RT_BUILD_BUILTINS ON CACHE BOOL "")
+set(COMPILER_RT_BUILD_LIBFUZZER OFF CACHE BOOL "")
+set(COMPILER_RT_BUILD_MEMPROF OFF CACHE BOOL "")
+set(COMPILER_RT_BUILD_PROFILE OFF CACHE BOOL "")
+set(COMPILER_RT_BUILD_SANITIZERS OFF CACHE BOOL "")
+set(COMPILER_RT_BUILD_XRAY OFF CACHE BOOL "")
+set(COMPILER_RT_DEFAULT_TARGET_ONLY ON CACHE BOOL "")
+
+set(LLVM_TOOLCHAIN_TOOLS
+    llvm-ar
+    llvm-nm
+    llvm-objcopy
+    llvm-objdump
+    llvm-ranlib
+    llvm-readobj
+    CACHE STRING "")
+set(LLVM_DISTRIBUTION_COMPONENTS
+    clang
+    lld
+    clang-resource-headers
+    builtins-x86_64-unknown-aster
+    ${LLVM_TOOLCHAIN_TOOLS}
+    CACHE STRING "")
