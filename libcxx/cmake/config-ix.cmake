@@ -128,7 +128,7 @@ elseif(PICOLIBC)
   set(LIBCXX_HAS_ATOMIC_LIB NO)
 else()
   check_library_exists(pthread pthread_create "" LIBCXX_HAS_PTHREAD_LIB)
-  if (LIBCXX_TARGET_TRIPLE MATCHES "aster")
+  if (CMAKE_CXX_COMPILER_TARGET MATCHES "aster")
     # Aster exposes clock_gettime through libc; there is no separate librt.
     set(LIBCXX_HAS_RT_LIB NO)
   else()
