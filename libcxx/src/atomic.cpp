@@ -267,13 +267,13 @@ static void __platform_wait_on_address(void const* __ptr, void const* __val, May
   if constexpr (!is_same_v<MaybeTimeout, NoTimeout>) {
     timeout_ns = static_cast<uint64_t>(maybe_timeout_ns);
   }
-  (void)aster_atomic_wait(__ptr, expected, static_cast<unsigned>(_Size), timeout_ns);
+  (void)atomic_wait(__ptr, expected, static_cast<unsigned>(_Size), timeout_ns);
 }
 
 template <std::size_t _Size>
 static void __platform_wake_by_address(void const* __ptr, bool __notify_one) {
   static_assert(_Size == 4 || _Size == 8, "Aster wakes support 4 or 8 bytes");
-  (void)aster_atomic_wake(__ptr, __notify_one ? 1u : 0u);
+  (void)atomic_wake(__ptr, __notify_one ? 1u : 0u);
 }
 
 #else // <- Add other operating systems here
