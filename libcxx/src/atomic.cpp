@@ -254,6 +254,28 @@ static void __platform_wake_by_address(void const* __ptr, bool __notify_one) {
   }
 }
 
+#elif defined(__aster__)
+
+#  include <aster/atomic_wait.h>
+
+template <std::size_t _Size, class MaybeTimeout>
+static void __platform_wait_on_address(void const* __ptr, void const* __val, MaybeTimeout maybe_timeout_ns) {
+  static_assert(_Size == 4 || _Size == 8, "Aster waits support 4 or 8 bytes");
+  uint64_t expected = 0;
+  std::memcpy(&expected, __val, _Size);
+  uint64_t timeout_ns = 0;
+  if constexpr (!is_same_v<MaybeTimeout, NoTimeout>) {
+    timeout_ns = static_cast<uint64_t>(maybe_timeout_ns);
+  }
+  (void)aster_atomic_wait(__ptr, expected, static_cast<unsigned>(_Size), timeout_ns);
+}
+
+template <std::size_t _Size>
+static void __platform_wake_by_address(void const* __ptr, bool __notify_one) {
+  static_assert(_Size == 4 || _Size == 8, "Aster wakes support 4 or 8 bytes");
+  (void)aster_atomic_wake(__ptr, __notify_one ? 1u : 0u);
+}
+
 #else // <- Add other operating systems here
 
 // Baseline is just a timed backoff
