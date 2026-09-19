@@ -11,6 +11,7 @@
 
 #include "internal_defs.h"
 
+#include "aster.h"
 #include "fuchsia.h"
 #include "linux.h"
 #include "trusty.h"

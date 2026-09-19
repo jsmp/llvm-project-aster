@@ -17,10 +17,12 @@
 // TODO: This is only used for `MapPlatformData`. Remove these includes when we
 // have all three platform specific `MemMap` and `ReservedMemory`
 // implementations.
+#include "aster.h"
 #include "fuchsia.h"
 #include "linux.h"
 #include "trusty.h"
 
+#include "mem_map_aster.h"
 #include "mem_map_fuchsia.h"
 #include "mem_map_linux.h"
 
@@ -73,7 +75,10 @@ private:
   MapPlatformData Data = {};
 };
 
-#if SCUDO_LINUX
+#if SCUDO_ASTER
+using ReservedMemoryT = ReservedMemoryAster;
+using MemMapT = ReservedMemoryT::MemMapT;
+#elif SCUDO_LINUX
 using ReservedMemoryT = ReservedMemoryLinux;
 using MemMapT = ReservedMemoryT::MemMapT;
 #elif SCUDO_FUCHSIA

@@ -71,7 +71,7 @@ private:
   // secondary allocator have different allocation times.
   static constexpr u8 NumberOfTries = 32U;
 
-#if SCUDO_LINUX
+#if SCUDO_LINUX || SCUDO_ASTER
   atomic_u32 M = {};
 #elif SCUDO_FUCHSIA
   sync_mutex_t M = {};

@@ -16,6 +16,16 @@
 
 namespace scudo {
 
+#if SCUDO_ASTER
+// Reporting must not allocate or inspect corrupt chunk storage. Aster records
+// a bounded scalar reason and exits before any formatting or pointer access.
+class ScopedErrorReport {
+public:
+  NORETURN ScopedErrorReport() { die(); }
+  void append(const char *, ...) {}
+  NORETURN ~ScopedErrorReport() { die(); }
+};
+#else
 class ScopedErrorReport {
 public:
   ScopedErrorReport() : Message() { Message.append("Scudo ERROR: "); }
@@ -30,6 +40,8 @@ public:
 private:
   ScopedString Message;
 };
+
+#endif
 
 inline void NORETURN trap() { __builtin_trap(); }
 

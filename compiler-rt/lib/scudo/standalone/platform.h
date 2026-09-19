@@ -30,6 +30,16 @@
 #define SCUDO_ANDROID 0
 #endif
 
+#if defined(__aster__)
+#define SCUDO_ASTER 1
+#if !defined(__x86_64__)
+#error "Scudo Aster currently requires x86_64"
+#endif
+#define SCUDO_PAGE_SIZE 4096
+#else
+#define SCUDO_ASTER 0
+#endif
+
 #if defined(__Fuchsia__)
 #define SCUDO_FUCHSIA 1
 #else

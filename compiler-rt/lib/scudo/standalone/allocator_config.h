@@ -194,7 +194,15 @@ struct TrustyConfig {
 
 #ifndef SCUDO_USE_CUSTOM_CONFIG
 
-#if SCUDO_ANDROID
+#if SCUDO_ASTER
+// Shared TSD avoids the allocating pthread-key registry. Defaults retain the
+// normal primary64 size classes/guards; policy tuning belongs to qualification.
+struct AsterConfig : DefaultConfig {
+  static const bool MaySupportMemoryTagging = false;
+  template <class A> using TSDRegistryT = TSDRegistrySharedT<A, 8U, 2U>;
+};
+typedef AsterConfig Config;
+#elif SCUDO_ANDROID
 typedef AndroidConfig Config;
 #elif SCUDO_FUCHSIA
 typedef FuchsiaConfig Config;

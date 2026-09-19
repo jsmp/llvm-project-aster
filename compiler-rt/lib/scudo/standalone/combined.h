@@ -60,7 +60,14 @@ public:
   typedef typename AllocatorConfig::template TSDRegistryT<ThisT> TSDRegistryT;
 
   void callPostInitCallback() {
+#if SCUDO_ASTER
+    // Native libc owns fork coordination; importing pthread_once/atfork here
+    // would introduce a runtime dependency and potential initialization cycle.
+    static_assert(PostInitCallback == EmptyCallback,
+                  "Aster Scudo requires explicit libc-owned lifecycle hooks");
+#else
     pthread_once(&PostInitNonce, PostInitCallback);
+#endif
   }
 
   struct QuarantineCallback {

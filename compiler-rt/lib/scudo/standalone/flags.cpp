@@ -57,7 +57,12 @@ static const char *getCompileDefinitionScudoDefaultOptions() {
 }
 
 static const char *getScudoDefaultOptions() {
+#if SCUDO_ASTER
+  // Initial native policy is compile-time only, including weak option hooks.
+  return "";
+#else
   return (&__scudo_default_options) ? __scudo_default_options() : "";
+#endif
 }
 
 void initFlags() {
