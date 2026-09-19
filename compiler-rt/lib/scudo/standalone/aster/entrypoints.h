@@ -15,6 +15,8 @@ __attribute__((visibility("default"))) void *aster_scudo_calloc(size_t, size_t);
 __attribute__((visibility("default"))) void *aster_scudo_realloc(void *, size_t);
 __attribute__((visibility("default"))) void *aster_scudo_aligned_alloc(size_t, size_t);
 __attribute__((visibility("default"))) size_t aster_scudo_malloc_usable_size(void *);
+// Explicit test-only reclamation; no public malloc extension is installed.
+__attribute__((visibility("default"))) void aster_scudo_release_to_os(void);
 #ifdef __cplusplus
 }
 #endif

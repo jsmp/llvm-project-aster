@@ -31,5 +31,6 @@ void *aster_scudo_aligned_alloc(size_t Alignment, size_t Size) {
   if (scudo::checkAlignedAllocAlignmentAndSize(Alignment, Size)) { errno = EINVAL; return nullptr; }
   return scudo::setErrnoOnNull(Allocator.allocate(Size, scudo::Chunk::Origin::Memalign, Alignment));
 }
+void aster_scudo_release_to_os() { Allocator.releaseToOS(scudo::ReleaseToOS::ForceAll); }
 size_t aster_scudo_malloc_usable_size(void *P) { return Allocator.getUsableSize(P); }
 }

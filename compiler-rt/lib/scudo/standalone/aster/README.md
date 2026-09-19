@@ -13,10 +13,10 @@ cmake --build build/scudo --parallel 4
 
 The sysroot must provide the qualified VM discard, atomic wait/wake, entropy,
 scalar runtime-abort contracts, CRT, libc and initial-exec TLS loader support.
-Only the platform contention test needs libpthread. No sanitizer, C++ runtime
+The platform and allocator contention tests need libpthread. No sanitizer, C++ runtime
 or unwinder is introduced. Configuration without explicit opt-in fails.
 
-Four archives separate the core and six prefixed test entrypoints, each in
+Four archives separate the core and seven prefixed test entrypoints, each in
 PIC and non-PIC form. The test DSO exports only `aster_scudo_*` and imports libc.
 Pointers must remain in their originating allocator domain. One constant
 initialized allocator uses shared TSD (eight maximum slots, two initially).
@@ -54,3 +54,12 @@ Qualification and artifact hashes are maintained by Aster in
 `docs/security/qualifications/scudo-platform-2026-09-19.md`. This scope excludes
 allocator corruption/pressure qualification, libc provider selection, allocator
 fork hooks, production enablement and BM10 hardware validation.
+
+The allocator fixture adds an explicit `aster_scudo_release_to_os` test hook.
+It runs four cold child lifetimes, concurrent first use and cross-thread frees,
+calloc zero/overflow, realloc growth/shrink/failure preservation, alignment,
+forced-release cache plateau, VMA exhaustion/recovery and contained double-free,
+misalignment, header-corruption and secondary-guard cases. PID 1 never initializes
+Scudo before fork; this does not establish allocator fork-hook support. The
+controller polls child completion to demonstrate unrelated progress. See Aster's
+`docs/security/qualifications/scudo-allocator-2026-09-19.md` for exact limits.
