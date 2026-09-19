@@ -43,17 +43,17 @@ static bool resources(uint32_t Out[2]) {
   return true;
 }
 static int pressure() {
-  void *Held[128]; unsigned Count = 0;
+  void *Held[256]; unsigned Count = 0;
   auto *Canary = static_cast<unsigned char *>(aster_scudo_malloc(32)); TEST(Canary);
   memset(Canary, 0x61, 32);
   // Alternating permissions prohibit coalescing, reaching the documented
-  // process ceiling (128 VMAs including existing executable/allocator areas).
-  for (; Count < 128; ++Count) {
+  // process ceiling (256 VMAs including existing executable/allocator areas).
+  for (; Count < 256; ++Count) {
     Held[Count] = mmap(nullptr, 4096, Count % 2 ? PROT_NONE : PROT_READ | PROT_WRITE,
                       MAP_PRIVATE | MAP_ANON, -1, 0);
     if (Held[Count] == MAP_FAILED) break;
   }
-  TEST(Count > 0 && Count < 128 && errno == ENOMEM);
+  TEST(Count > 0 && Count < 256 && errno == ENOMEM);
   PressureMappings = Count;
   errno = 0; TEST(!aster_scudo_malloc(4 * 1024 * 1024) && errno == ENOMEM);
   errno = 0; TEST(!aster_scudo_realloc(Canary, 4 * 1024 * 1024) && errno == ENOMEM);

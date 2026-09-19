@@ -55,7 +55,7 @@ Qualification and artifact hashes are maintained by Aster in
 allocator corruption/pressure qualification, libc provider selection, allocator
 fork hooks, production enablement and BM10 hardware validation.
 
-The allocator fixture adds an explicit `aster_scudo_release_to_os` test hook.
+The allocator fixture requires the 256-VMA Aster kernel contract. It adds an explicit `aster_scudo_release_to_os` test hook.
 It runs four cold child lifetimes, concurrent first use and cross-thread frees,
 calloc zero/overflow, realloc growth/shrink/failure preservation, alignment,
 forced-release cache plateau, VMA exhaustion/recovery and contained double-free,
@@ -63,3 +63,11 @@ misalignment, header-corruption and secondary-guard cases. PID 1 never initializ
 Scudo before fork; this does not establish allocator fork-hook support. The
 controller polls child completion to demonstrate unrelated progress. See Aster's
 `docs/security/qualifications/scudo-allocator-2026-09-19.md` for exact limits.
+
+`tests/capacity.cpp` requires the 256-VMA kernel. It tests fork/COW with a full
+native table before any Scudo initialization, then four allocator pressure
+cycles with all 44 primary classes, 32 cacheable 256 KiB secondary blocks and
+four touched 8 MiB blocks. It reaches the exact VMA ceiling, checks ENOMEM and
+realloc preservation, releases capacity, verifies recovery and checks retained
+VMA/object/page counts plateau. The parent polls child completion for progress.
+See Aster's `docs/security/qualifications/scudo-vma-capacity-2026-09-19.md`.
