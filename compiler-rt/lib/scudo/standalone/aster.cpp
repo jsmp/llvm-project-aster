@@ -53,15 +53,26 @@ bool HybridMutex::tryLock() {
   return atomic_compare_exchange_strong(&M, 0U, 1U, memory_order_acquire) == 0;
 }
 void HybridMutex::lockSlow() {
-  while (atomic_exchange(&M, 2U, memory_order_acquire) != 0) {
+  u32 Value = atomic_compare_exchange_strong(&M, 0U, 1U,
+                                             memory_order_acquire);
+  if (Value == 0U) return;
+  if (Value != 2U) Value = atomic_exchange(&M, 2U, memory_order_acquire);
+  while (Value != 0U) {
     int Error = atomic_wait(&M, 2U, sizeof(M), 0);
     if (Error != 0 && Error != EINTR && Error != EAGAIN) die();
+    Value = atomic_exchange(&M, 2U, memory_order_acquire);
   }
 }
 void HybridMutex::unlock() {
-  u32 Previous = atomic_exchange(&M, 0U, memory_order_release);
+  // Preserve the upstream three-state transition. A contended owner changes
+  // Sleeping (2) to Locked (1) before publishing Unlocked (0), so a barging
+  // tryLock cannot make the pending wake look like an uncontended unlock.
+  u32 Previous = atomic_fetch_sub(&M, 1U, memory_order_release);
   if (Previous == 0 || Previous > 2) die();
-  if (Previous == 2 && atomic_wake(&M, 1U) != 0) die();
+  if (Previous != 1U) {
+    atomic_store(&M, 0U, memory_order_release);
+    if (atomic_wake(&M, 1U) != 0) die();
+  }
 }
 void HybridMutex::assertHeldImpl() {
   if (atomic_load(&M, memory_order_relaxed) == 0) die();
