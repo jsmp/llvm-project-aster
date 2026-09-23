@@ -58,8 +58,14 @@ static const char *getCompileDefinitionScudoDefaultOptions() {
 
 static const char *getScudoDefaultOptions() {
 #if SCUDO_ASTER
-  // Initial native policy is compile-time only, including weak option hooks.
-  return "";
+  // Aster has no environment or weak runtime override. Keep production
+  // mitigation and retention policy explicit at the compiled trust boundary.
+  return "quarantine_size_kb=256:"
+         "thread_local_quarantine_size_kb=64:"
+         "quarantine_max_chunk_size=2048:"
+         "may_return_null=true:release_to_os_interval_ms=5000:"
+         "delete_size_mismatch=true:dealloc_type_mismatch=false:"
+         "zero_contents=false:pattern_fill_contents=false";
 #else
   return (&__scudo_default_options) ? __scudo_default_options() : "";
 #endif

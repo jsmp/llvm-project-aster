@@ -44,7 +44,7 @@ option(ASTER_SCUDO_BUILD_TESTS "Build native test-only link/adapter probes" OFF)
 if(ASTER_SCUDO_BUILD_TESTS)
   # Use the native zero-based DSO link, as Aster's runtime build does. The
   # currently pinned Clang driver applies its executable script even to -shared.
-  add_library(scudo_aster_test_objects OBJECT wrappers.cpp)
+  add_library(scudo_aster_test_objects OBJECT wrappers.cpp tests/policy.cpp)
   target_include_directories(scudo_aster_test_objects PRIVATE .. ../include .)
   target_compile_options(scudo_aster_test_objects PRIVATE -O2 -nostdinc++ -fPIC
     -fno-exceptions -fno-rtti -fno-stack-protector -fvisibility=hidden)

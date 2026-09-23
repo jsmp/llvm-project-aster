@@ -19,9 +19,14 @@ or unwinder is introduced. Configuration without explicit opt-in fails.
 Four archives separate the core and seven prefixed test entrypoints, each in
 PIC and non-PIC form. The test DSO exports only `aster_scudo_*` and imports libc.
 Pointers must remain in their originating allocator domain. One constant
-initialized allocator uses shared TSD (eight maximum slots, two initially).
-Default primary64 size classes, guards and secondary cache remain unchanged;
-capacity and workload tuning are not qualified by construction probes.
+initialized allocator uses shared TSD (eight maximum slots, four initially). The
+Aster policy keeps the default 44 primary size classes and guards while using
+256 MiB regions, 2 MiB groups, 256 KiB primary map increments and a 32-entry,
+512 KiB secondary cache. Its compiled-only options enable a 256 KiB global and
+64 KiB per-TSD quarantine for chunks through 2 KiB, return null on exhaustion
+and release to the OS every five seconds. Environment and weak option hooks
+cannot override this policy. The allocator and capacity fixtures verify these
+geometry and option values before exercising their behavioral gates.
 
 Aster currently requires the large code model, initial-exec TLS and fixed-base
 executables. The test DSO is linked directly with LLD at a zero base because

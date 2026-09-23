@@ -195,11 +195,38 @@ struct TrustyConfig {
 #ifndef SCUDO_USE_CUSTOM_CONFIG
 
 #if SCUDO_ASTER
-// Shared TSD avoids the allocating pthread-key registry. Defaults retain the
-// normal primary64 size classes/guards; policy tuning belongs to qualification.
-struct AsterConfig : DefaultConfig {
+// Shared TSD avoids the allocating pthread-key registry. Keep the default size
+// classes and guard pages, but bound the primary reservation and secondary
+// cache for Aster's bounded product address-space and VMA ceilings.
+struct AsterConfig {
   static const bool MaySupportMemoryTagging = false;
-  template <class A> using TSDRegistryT = TSDRegistrySharedT<A, 8U, 2U>;
+  template <class A> using TSDRegistryT = TSDRegistrySharedT<A, 8U, 4U>;
+
+  struct Primary {
+    using SizeClassMap = DefaultSizeClassMap;
+    static const uptr RegionSizeLog = 28U;
+    static const uptr GroupSizeLog = 21U;
+    typedef u32 CompactPtrT;
+    static const uptr CompactPtrScale = SCUDO_MIN_ALIGNMENT_LOG;
+    static const bool EnableRandomOffset = true;
+    static const uptr MapSizeIncrement = 1UL << 18;
+    static const s32 MinReleaseToOsIntervalMs = INT32_MIN;
+    static const s32 MaxReleaseToOsIntervalMs = INT32_MAX;
+  };
+  template <typename C> using PrimaryT = SizeClassAllocator64<C>;
+
+  struct Secondary {
+    struct Cache {
+      static const u32 EntriesArraySize = 32U;
+      static const u32 QuarantineSize = 0U;
+      static const u32 DefaultMaxEntriesCount = 32U;
+      static const uptr DefaultMaxEntrySize = 1UL << 19;
+      static const s32 MinReleaseToOsIntervalMs = INT32_MIN;
+      static const s32 MaxReleaseToOsIntervalMs = INT32_MAX;
+    };
+    template <typename C> using CacheT = MapAllocatorCache<C>;
+  };
+  template <typename C> using SecondaryT = MapAllocator<C>;
 };
 typedef AsterConfig Config;
 #elif SCUDO_ANDROID

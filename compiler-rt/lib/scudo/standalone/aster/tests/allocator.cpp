@@ -4,6 +4,7 @@
 // Workers transfer live blocks to the joining thread; only that owner frees.
 // Deliberate invalid accesses are confined to fatal-case child processes.
 #include "entrypoints.h"
+#include "allocator_config.h"
 #include "chunk.h"
 #include <aster/sysctl.h>
 #include <sys/mman.h>
@@ -18,7 +19,16 @@
 #include <time.h>
 #include <unistd.h>
 extern "C" int __sysctl(const int *, unsigned int, void *, size_t *, const void *, size_t);
+extern "C" bool aster_scudo_test_policy();
 #define TEST(X) do { if (!(X)) return __LINE__ % 100 + 1; } while (0)
+static_assert(scudo::Config::Primary::RegionSizeLog == 28U);
+static_assert(scudo::Config::Primary::GroupSizeLog == 21U);
+static_assert(scudo::Config::Primary::MapSizeIncrement == 256U * 1024U);
+static_assert(scudo::Config::Secondary::Cache::EntriesArraySize == 32U);
+static_assert(scudo::Config::Secondary::Cache::DefaultMaxEntriesCount == 32U);
+static_assert(scudo::Config::Secondary::Cache::DefaultMaxEntrySize ==
+              512U * 1024U);
+static_assert(!scudo::Config::MaySupportMemoryTagging);
 static unsigned Ready, Start, PressureMappings;
 static void *Blocks[4][64];
 static void *worker(void *Arg) {
@@ -71,6 +81,7 @@ static int valid() {
   while (__atomic_load_n(&Ready, __ATOMIC_ACQUIRE) != 4) usleep(1000);
   __atomic_store_n(&Start, 1U, __ATOMIC_RELEASE);
   for (auto T : Threads) { void *Result; TEST(pthread_join(T, &Result) == 0 && !Result); }
+  TEST(aster_scudo_test_policy());
   for (unsigned I = 0; I < 4; ++I) for (unsigned J = 0; J < 64; ++J) {
     auto *P = static_cast<unsigned char *>(Blocks[I][J]);
     for (size_t K = 0; K < 1 + J * 31; ++K) TEST(P[K] == I + 1);
