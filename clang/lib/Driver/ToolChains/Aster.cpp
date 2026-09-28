@@ -61,8 +61,7 @@ void aster::Linker::ConstructJob(Compilation &C, const JobAction &JA,
   if (!Args.hasArg(options::OPT_nostdlib, options::OPT_nostartfiles,
                    options::OPT_r)) {
     if (!Shared) {
-      const char *Crt0 = Static ? "/usr/lib/crt0_static.o"
-                                : "/usr/lib/crt0.o";
+      const char *Crt0 = Static ? "/usr/lib/crt0_static.o" : "/usr/lib/crt0.o";
       CmdArgs.push_back(Args.MakeArgString(D.SysRoot + Crt0));
     }
     CmdArgs.push_back(
@@ -71,8 +70,8 @@ void aster::Linker::ConstructJob(Compilation &C, const JobAction &JA,
     CmdArgs.push_back(Args.MakeArgString(D.SysRoot + "/usr/lib/crtbegin.o"));
   }
 
-  Args.addAllArgs(CmdArgs, {options::OPT_L, options::OPT_T_Group,
-                            options::OPT_u});
+  Args.addAllArgs(CmdArgs,
+                  {options::OPT_L, options::OPT_T_Group, options::OPT_u});
   TC.AddFilePathLibArgs(Args, CmdArgs);
   AddLinkerInputs(TC, Inputs, Args, CmdArgs, JA);
 
@@ -102,6 +101,24 @@ void aster::Linker::ConstructJob(Compilation &C, const JobAction &JA,
 Aster::Aster(const Driver &D, const llvm::Triple &Triple, const ArgList &Args)
     : Generic_ELF(D, Triple, Args) {
   getFilePaths().push_back(concat(D.SysRoot, "/usr/lib"));
+}
+
+DerivedArgList *
+Aster::TranslateArgs(const DerivedArgList &Args, StringRef BoundArch,
+                     Action::OffloadKind DeviceOffloadKind) const {
+  DerivedArgList *DAL =
+      Generic_ELF::TranslateArgs(Args, BoundArch, DeviceOffloadKind);
+  if (!DAL) {
+    DAL = new DerivedArgList(Args.getBaseArgs());
+    for (Arg *A : Args)
+      DAL->append(A);
+  }
+
+  if (!DAL->hasArg(options::OPT_mcmodel_EQ))
+    DAL->AddJoinedArg(nullptr,
+                      getDriver().getOpts().getOption(options::OPT_mcmodel_EQ),
+                      "large");
+  return DAL;
 }
 
 void Aster::AddClangSystemIncludeArgs(const ArgList &DriverArgs,

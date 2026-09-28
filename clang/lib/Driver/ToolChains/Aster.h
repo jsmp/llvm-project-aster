@@ -26,6 +26,11 @@ public:
   Aster(const Driver &D, const llvm::Triple &Triple,
         const llvm::opt::ArgList &Args);
 
+  llvm::opt::DerivedArgList *
+  TranslateArgs(const llvm::opt::DerivedArgList &Args,
+                llvm::StringRef BoundArch,
+                Action::OffloadKind DeviceOffloadKind) const override;
+
   bool HasNativeLLVMSupport() const override { return true; }
   bool isPICDefault() const override { return false; }
   bool isPIEDefault(const llvm::opt::ArgList &) const override { return false; }
@@ -41,8 +46,9 @@ public:
   GetDefaultStackProtectorLevel(bool) const override {
     return LangOptions::SSPOff;
   }
-  void AddClangSystemIncludeArgs(const llvm::opt::ArgList &DriverArgs,
-                                 llvm::opt::ArgStringList &CC1Args) const override;
+  void
+  AddClangSystemIncludeArgs(const llvm::opt::ArgList &DriverArgs,
+                            llvm::opt::ArgStringList &CC1Args) const override;
   void addLibCxxIncludePaths(const llvm::opt::ArgList &DriverArgs,
                              llvm::opt::ArgStringList &CC1Args) const override;
   void AddCXXStdlibLibArgs(const llvm::opt::ArgList &Args,
