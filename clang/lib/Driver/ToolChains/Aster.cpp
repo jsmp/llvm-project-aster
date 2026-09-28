@@ -24,7 +24,9 @@ void aster::Linker::ConstructJob(Compilation &C, const JobAction &JA,
   const bool Shared = Args.hasArg(options::OPT_shared);
   const bool Static = Args.hasArg(options::OPT_static);
   const bool Pie = !Relocatable && !Shared && !Static &&
-                   !Args.hasArg(options::OPT_no_pie, options::OPT_nopie);
+                   !Args.hasArg(options::OPT_nopie) &&
+                   Args.hasFlag(options::OPT_pie, options::OPT_no_pie,
+                                TC.isPIEDefault(Args));
   ArgStringList CmdArgs;
 
   Args.ClaimAllArgs(options::OPT_g_Group);
@@ -76,6 +78,10 @@ void aster::Linker::ConstructJob(Compilation &C, const JobAction &JA,
 
   if (!Args.hasArg(options::OPT_nostdlib, options::OPT_nodefaultlibs,
                    options::OPT_r)) {
+    if (D.CCCIsCXX() && TC.ShouldLinkCXXStdlib(Args)) {
+      TC.AddCXXStdlibLibArgs(Args, CmdArgs);
+      CmdArgs.push_back("-lm");
+    }
     if (!Args.hasArg(options::OPT_nolibc))
       CmdArgs.push_back("-lc");
     AddRunTimeLibs(TC, D, CmdArgs, Args);
@@ -110,6 +116,21 @@ void Aster::AddClangSystemIncludeArgs(const ArgList &DriverArgs,
   if (!DriverArgs.hasArg(options::OPT_nostdlibinc))
     addExternCSystemInclude(DriverArgs, CC1Args,
                             concat(getDriver().SysRoot, "/usr/include"));
+}
+
+void Aster::addLibCxxIncludePaths(const ArgList &DriverArgs,
+                                  ArgStringList &CC1Args) const {
+  addSystemInclude(DriverArgs, CC1Args,
+                   concat(getDriver().SysRoot, "/usr/include/c++/v1"));
+}
+
+void Aster::AddCXXStdlibLibArgs(const ArgList &Args,
+                                ArgStringList &CmdArgs) const {
+  CmdArgs.push_back("-lc++");
+  if (Args.hasArg(options::OPT_fexperimental_library))
+    CmdArgs.push_back("-lc++experimental");
+  CmdArgs.push_back("-lc++abi");
+  CmdArgs.push_back("-lunwind");
 }
 
 Tool *Aster::buildLinker() const { return new tools::aster::Linker(*this); }

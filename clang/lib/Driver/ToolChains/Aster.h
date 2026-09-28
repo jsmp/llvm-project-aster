@@ -28,7 +28,7 @@ public:
 
   bool HasNativeLLVMSupport() const override { return true; }
   bool isPICDefault() const override { return false; }
-  bool isPIEDefault(const llvm::opt::ArgList &) const override { return true; }
+  bool isPIEDefault(const llvm::opt::ArgList &) const override { return false; }
   bool isPICDefaultForced() const override { return false; }
   RuntimeLibType GetDefaultRuntimeLibType() const override {
     return ToolChain::RLT_CompilerRT;
@@ -43,6 +43,10 @@ public:
   }
   void AddClangSystemIncludeArgs(const llvm::opt::ArgList &DriverArgs,
                                  llvm::opt::ArgStringList &CC1Args) const override;
+  void addLibCxxIncludePaths(const llvm::opt::ArgList &DriverArgs,
+                             llvm::opt::ArgStringList &CC1Args) const override;
+  void AddCXXStdlibLibArgs(const llvm::opt::ArgList &Args,
+                           llvm::opt::ArgStringList &CmdArgs) const override;
 
 protected:
   Tool *buildLinker() const override;
