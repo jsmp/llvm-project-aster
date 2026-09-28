@@ -75,6 +75,8 @@ Expected<unsigned> Process::getPageSize() {
   static const int page_size = ::getpagesize();
 #elif defined(HAVE_SYSCONF)
   static long page_size = ::sysconf(_SC_PAGE_SIZE);
+#elif defined(__aster__)
+  static constexpr int page_size = 4096;
 #else
 #error Cannot get the page size on this machine
 #endif
@@ -430,4 +432,10 @@ unsigned llvm::sys::Process::GetRandomNumber() {
 #endif
 }
 
-[[noreturn]] void Process::ExitNoCleanup(int RetCode) { _Exit(RetCode); }
+[[noreturn]] void Process::ExitNoCleanup(int RetCode) {
+#if defined(__aster__)
+  _exit(RetCode);
+#else
+  _Exit(RetCode);
+#endif
+}

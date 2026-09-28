@@ -25,13 +25,14 @@
 #include "llvm/Option/ArgList.h"
 #include "llvm/Support/ErrorHandling.h"
 #include "llvm/Support/IOSandbox.h"
+#include "llvm/Support/LineIterator.h"
 #include "llvm/Support/ManagedStatic.h"
+#include "llvm/Support/MemoryBuffer.h"
 #include "llvm/Support/Path.h"
 #include "llvm/Support/YAMLParser.h"
 #include "llvm/Support/raw_ostream.h"
 #include "llvm/TargetParser/Triple.h"
 #include <algorithm>
-#include <fstream>
 #include <optional>
 #include <sstream>
 #include <tuple>
@@ -183,20 +184,20 @@ static bool parseCrossTUIndexItem(StringRef LineRef, StringRef &LookupName,
 
 llvm::Expected<llvm::StringMap<std::string>>
 parseCrossTUIndex(StringRef IndexPath) {
-  std::ifstream ExternalMapFile{std::string(IndexPath)};
+  auto ExternalMapFile = llvm::MemoryBuffer::getFile(IndexPath);
   if (!ExternalMapFile)
     return llvm::make_error<IndexError>(index_error_code::missing_index_file,
                                         IndexPath.str());
 
   llvm::StringMap<std::string> Result;
-  std::string Line;
-  unsigned LineNo = 1;
-  while (std::getline(ExternalMapFile, Line)) {
+  for (llvm::line_iterator Line(**ExternalMapFile, false); !Line.is_at_end();
+       ++Line) {
     // Split lookup name and file path
     StringRef LookupName, FilePathInIndex;
-    if (!parseCrossTUIndexItem(Line, LookupName, FilePathInIndex))
+    if (!parseCrossTUIndexItem(*Line, LookupName, FilePathInIndex))
       return llvm::make_error<IndexError>(
-          index_error_code::invalid_index_format, IndexPath.str(), LineNo);
+          index_error_code::invalid_index_format, IndexPath.str(),
+          Line.line_number());
 
     // Store paths with posix-style directory separator.
     SmallString<32> FilePath(FilePathInIndex);
@@ -207,9 +208,8 @@ parseCrossTUIndex(StringRef IndexPath) {
         Result.try_emplace(LookupName, FilePath.begin(), FilePath.end());
     if (!InsertionOccured)
       return llvm::make_error<IndexError>(
-          index_error_code::multiple_definitions, IndexPath.str(), LineNo);
-
-    ++LineNo;
+          index_error_code::multiple_definitions, IndexPath.str(),
+          Line.line_number());
   }
   return Result;
 }

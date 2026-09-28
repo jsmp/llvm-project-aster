@@ -132,7 +132,18 @@ if("${CMAKE_SYSTEM_NAME}" STREQUAL "Linux")
 endif()
 
 # library checks
-if(NOT WIN32)
+if("${CMAKE_SYSTEM_NAME}" STREQUAL "Aster")
+  # Aster provides the supported pthread interfaces from libc and does not
+  # split dl or realtime interfaces into separate compatibility libraries.
+  # Cross builds use static-library try-compiles, so check_library_exists()
+  # cannot reliably distinguish these libraries from libc.
+  set(HAVE_LIBPTHREAD 0)
+  set(PTHREAD_IN_LIBC 1)
+  set(HAVE_PTHREAD_RWLOCK_INIT 1)
+  set(HAVE_PTHREAD_MUTEX_LOCK 1)
+  set(HAVE_LIBDL 0)
+  set(HAVE_LIBRT 0)
+elseif(NOT WIN32)
   check_library_exists(pthread pthread_create "" HAVE_LIBPTHREAD)
   if (HAVE_LIBPTHREAD)
     check_library_exists(pthread pthread_rwlock_init "" HAVE_PTHREAD_RWLOCK_INIT)

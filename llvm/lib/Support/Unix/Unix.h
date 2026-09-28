@@ -38,7 +38,9 @@
 #include <sys/time.h>
 #include <time.h>
 
+#ifdef HAVE_DLOPEN
 #include <dlfcn.h>
+#endif
 
 # include <fcntl.h>
 

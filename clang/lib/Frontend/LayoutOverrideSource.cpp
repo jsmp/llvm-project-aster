@@ -10,8 +10,9 @@
 #include "clang/AST/DeclCXX.h"
 #include "clang/AST/Type.h"
 #include "clang/Basic/CharInfo.h"
+#include "llvm/Support/LineIterator.h"
+#include "llvm/Support/MemoryBuffer.h"
 #include "llvm/Support/raw_ostream.h"
-#include <fstream>
 #include <string>
 
 using namespace clang;
@@ -41,8 +42,8 @@ static bool parseUnsigned(StringRef &S, unsigned long long &ULL) {
 }
 
 LayoutOverrideSource::LayoutOverrideSource(StringRef Filename) {
-  std::ifstream Input(Filename.str().c_str());
-  if (!Input.is_open())
+  auto Input = llvm::MemoryBuffer::getFile(Filename);
+  if (!Input)
     return;
 
   // Parse the output of -fdump-record-layouts.
@@ -50,11 +51,8 @@ LayoutOverrideSource::LayoutOverrideSource(StringRef Filename) {
   Layout CurrentLayout;
   bool ExpectingType = false;
 
-  while (Input.good()) {
-    std::string Line;
-    getline(Input, Line);
-
-    StringRef LineStr(Line);
+  for (llvm::line_iterator Line(**Input, false); !Line.is_at_end(); ++Line) {
+    StringRef LineStr = *Line;
 
     // Determine whether the following line will start a
     if (LineStr.contains("*** Dumping AST Record Layout")) {
@@ -260,4 +258,3 @@ LLVM_DUMP_METHOD void LayoutOverrideSource::dump() {
     OS << "]\n";
   }
 }
-

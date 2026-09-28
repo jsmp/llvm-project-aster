@@ -52,7 +52,9 @@
 #endif
 #include <signal.h>
 #include <sys/stat.h>
+#if HAVE_DLOPEN
 #include <dlfcn.h>
+#endif
 #if HAVE_MACH_MACH_H
 #include <mach/mach.h>
 #endif
@@ -282,11 +284,23 @@ static void CreateSigAltStack() {
     return;
 
   stack_t AltStack = {};
+#if defined(__aster__)
+  void *AltStackMemory = safe_malloc(AltStackSize);
+  AltStack.ss_sp = static_cast<uint64_t>(
+      reinterpret_cast<uintptr_t>(AltStackMemory));
+  NewAltStackPointer = AltStackMemory; // Save to avoid reporting a leak.
+#else
   AltStack.ss_sp = static_cast<char *>(safe_malloc(AltStackSize));
   NewAltStackPointer = AltStack.ss_sp; // Save to avoid reporting a leak.
+#endif
   AltStack.ss_size = AltStackSize;
-  if (sigaltstack(&AltStack, &OldAltStack) != 0)
+  if (sigaltstack(&AltStack, &OldAltStack) != 0) {
+#if defined(__aster__)
+    free(AltStackMemory);
+#else
     free(AltStack.ss_sp);
+#endif
+  }
 }
 #else
 static void CreateSigAltStack() {}

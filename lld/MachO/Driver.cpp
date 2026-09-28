@@ -343,7 +343,9 @@ static SerialBackgroundWorkQueue pageInQueue;
 // This code forces the page-ins on multiple threads so
 // the process is not stalled waiting on disk buffer i/o.
 void multiThreadedPageInBackground(DeferredFiles &deferred) {
+#if !defined(__aster__)
   static const size_t pageSize = Process::getPageSizeEstimate();
+#endif
   static const size_t largeArchive = 10 * 1024 * 1024;
 #ifndef NDEBUG
   using namespace std::chrono;
@@ -368,6 +370,11 @@ void multiThreadedPageInBackground(DeferredFiles &deferred) {
       [[maybe_unused]] volatile char t = *page;
       (void)t;
     }
+#elif defined(__aster__)
+    // Aster has no madvise prefetch interface. Keep mapped input lazy rather
+    // than faulting every page for a Mach-O optimization the native ELF
+    // linker does not use.
+    (void)buff;
 #else
 #define DEBUG_TYPE "lld-madvise"
     auto aligned =

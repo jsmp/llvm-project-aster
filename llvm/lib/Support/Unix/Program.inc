@@ -127,14 +127,25 @@ static bool RedirectIO_PS(const std::string *Path, int FD, std::string *ErrMsg,
   else
     File = Path->c_str();
 
+#if defined(__aster__)
+  (void)FD;
+  (void)File;
+  (void)FileActions;
+  return MakeErrMsg(ErrMsg,
+                    "Aster posix_spawn does not support open file actions",
+                    ENOTSUP);
+#else
   if (int Err = posix_spawn_file_actions_addopen(
           FileActions, FD, File, FD == 0 ? O_RDONLY : O_WRONLY | O_CREAT, 0666))
     return MakeErrMsg(ErrMsg, "Cannot posix_spawn_file_actions_addopen", Err);
   return false;
+#endif
 }
 #endif
 
+#if !defined(__aster__)
 static void TimeOutHandler(int Sig) {}
+#endif
 
 static void SetMemoryLimits(unsigned size) {
   struct rlimit r;
@@ -186,7 +197,11 @@ static bool Execute(ProcessInfo &PI, StringRef Program,
   // posix_spawn.  It is more efficient than fork/exec.
 #ifdef HAVE_POSIX_SPAWN
   // Cannot use posix_spawn if you would like to detach the process
+#if defined(__aster__)
+  if (MemoryLimit == 0 && !DetachProcess && Redirects.empty()) {
+#else
   if (MemoryLimit == 0 && !DetachProcess) {
+#endif
     posix_spawn_file_actions_t FileActionsStore;
     posix_spawn_file_actions_t *FileActions = nullptr;
 
@@ -309,8 +324,13 @@ static bool Execute(ProcessInfo &PI, StringRef Program,
     if (Envp != nullptr)
       execve(PathStr.c_str(), const_cast<char **>(Argv),
              const_cast<char **>(Envp));
+#if defined(__aster__)
+    else
+      execve(PathStr.c_str(), const_cast<char **>(Argv), environ);
+#else
     else
       execv(PathStr.c_str(), const_cast<char **>(Argv));
+#endif
     // If the execve() failed, we should exit. Follow Unix protocol and
     // return 127 if the executable was not found, and 126 otherwise.
     // Use _exit rather than exit so that atexit functions and static
@@ -336,7 +356,7 @@ namespace sys {
 
 #if defined(_AIX)
 static pid_t(wait4)(pid_t pid, int *status, int options, struct rusage *usage);
-#elif !defined(__Fuchsia__)
+#elif !defined(__Fuchsia__) && !defined(__aster__)
 using ::wait4;
 #endif
 
@@ -377,6 +397,78 @@ pid_t(llvm::sys::wait4)(pid_t pid, int *status, int options,
 }
 #endif
 
+#if defined(__aster__)
+ProcessInfo llvm::sys::Wait(const ProcessInfo &PI,
+                            std::optional<unsigned> SecondsToWait,
+                            std::string *ErrMsg,
+                            std::optional<ProcessStatistics> *ProcStat,
+                            bool Polling) {
+  assert(PI.Pid && "invalid pid to wait on, process not started?");
+
+  ProcessInfo WaitResult;
+  int Status = 0;
+  int Options = SecondsToWait ? WNOHANG : 0;
+  auto Deadline = std::chrono::steady_clock::time_point::max();
+  if (SecondsToWait)
+    Deadline = std::chrono::steady_clock::now() +
+               std::chrono::seconds(*SecondsToWait);
+  if (ProcStat)
+    *ProcStat = ProcessStatistics{std::chrono::microseconds::zero(),
+                                  std::chrono::microseconds::zero(), 0};
+
+  for (;;) {
+    WaitResult.Pid = ::waitpid(PI.Pid, &Status, Options);
+    if (WaitResult.Pid == PI.Pid)
+      break;
+    if (WaitResult.Pid == -1 && errno == EINTR)
+      continue;
+    if (WaitResult.Pid == -1) {
+      MakeErrMsg(ErrMsg, "Error waiting for child process");
+      WaitResult.ReturnCode = -1;
+      return WaitResult;
+    }
+    if (!SecondsToWait || *SecondsToWait == 0)
+      return WaitResult;
+    if (std::chrono::steady_clock::now() < Deadline) {
+      ::usleep(10000);
+      continue;
+    }
+    if (Polling)
+      return WaitResult;
+
+    ::kill(PI.Pid, SIGKILL);
+    do {
+      WaitResult.Pid = ::waitpid(PI.Pid, &Status, 0);
+    } while (WaitResult.Pid == -1 && errno == EINTR);
+    if (WaitResult.Pid != PI.Pid)
+      MakeErrMsg(ErrMsg, "Child timed out but wouldn't die");
+    else
+      MakeErrMsg(ErrMsg, "Child timed out", 0);
+    WaitResult.ReturnCode = -2;
+    return WaitResult;
+  }
+
+  if (WIFEXITED(Status)) {
+    int Result = WEXITSTATUS(Status);
+    WaitResult.ReturnCode = Result;
+    if (Result == 127) {
+      if (ErrMsg)
+        *ErrMsg = llvm::sys::StrError(ENOENT);
+      WaitResult.ReturnCode = -1;
+    } else if (Result == 126) {
+      if (ErrMsg)
+        *ErrMsg = "Program could not be executed";
+      WaitResult.ReturnCode = -1;
+    }
+  } else if (WIFSIGNALED(Status)) {
+    if (ErrMsg)
+      *ErrMsg = "Program terminated by signal " +
+                std::to_string(WTERMSIG(Status));
+    WaitResult.ReturnCode = -2;
+  }
+  return WaitResult;
+}
+#else
 ProcessInfo llvm::sys::Wait(const ProcessInfo &PI,
                             std::optional<unsigned> SecondsToWait,
                             std::string *ErrMsg,
@@ -500,6 +592,7 @@ ProcessInfo llvm::sys::Wait(const ProcessInfo &PI,
   }
   return WaitResult;
 }
+#endif
 
 std::error_code llvm::sys::ChangeStdinMode(fs::OpenFlags Flags) {
   if (!(Flags & fs::OF_Text))
@@ -547,10 +640,15 @@ llvm::sys::writeFileWithEncoding(StringRef FileName, StringRef Contents,
 
 bool llvm::sys::commandLineFitsWithinSystemLimits(StringRef Program,
                                                   ArrayRef<StringRef> Args) {
+#if defined(__aster__)
+  static long ArgMax = ARG_MAX;
+  static long ArgMin = 4096;
+#else
   static long ArgMax = sysconf(_SC_ARG_MAX);
   // POSIX requires that _POSIX_ARG_MAX is 4096, which is the lowest possible
   // value for ARG_MAX on a POSIX compliant system.
   static long ArgMin = _POSIX_ARG_MAX;
+#endif
 
   // This the same baseline used by xargs.
   long EffectiveArgMax = 128 * 1024;

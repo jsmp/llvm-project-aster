@@ -19,7 +19,9 @@
 #include "llvm/Config/config.h"
 #include <cctype>
 #include <string>
+#if !defined(__aster__)
 #include <sys/utsname.h>
+#endif
 
 #ifdef HAVE_UNISTD_H
 #include <unistd.h>
@@ -28,12 +30,16 @@
 using namespace llvm;
 
 static std::string getOSVersion() {
+#if defined(__aster__)
+  return "";
+#else
   struct utsname info;
 
   if (uname(&info))
     return "";
 
   return info.release;
+#endif
 }
 
 static std::string updateTripleOSVersion(std::string TargetTripleString) {
@@ -54,6 +60,7 @@ static std::string updateTripleOSVersion(std::string TargetTripleString) {
   }
   // On AIX, the AIX version and release should be that of the current host
   // unless if the version has already been specified.
+#if !defined(__aster__)
   if (Triple(LLVM_HOST_TRIPLE).getOS() == Triple::AIX) {
     Triple TT{TargetTripleString};
     if (TT.getOS() == Triple::AIX && !TT.getOSMajorVersion()) {
@@ -89,6 +96,7 @@ static std::string updateTripleOSVersion(std::string TargetTripleString) {
       }
     }
   }
+#endif
   return TargetTripleString;
 }
 

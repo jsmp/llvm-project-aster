@@ -90,9 +90,13 @@ llvm_execute_on_thread_impl(void *(*ThreadFunc)(void *), void *Arg,
 
   // Set the requested stack size, if given.
   if (StackSizeInBytes) {
+#if defined(__aster__)
+    ReportErrnumFatal("custom pthread stack sizes are not supported", ENOTSUP);
+#else
     if ((errnum = ::pthread_attr_setstacksize(&Attr, *StackSizeInBytes)) != 0) {
       ReportErrnumFatal("pthread_attr_setstacksize failed", errnum);
     }
+#endif
   }
 
   // Construct and execute the thread.
