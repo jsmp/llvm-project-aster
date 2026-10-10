@@ -45,7 +45,7 @@ void aster::Linker::ConstructJob(Compilation &C, const JobAction &JA,
     if (Pie)
       CmdArgs.push_back("-pie");
     CmdArgs.push_back("--dynamic-linker");
-    CmdArgs.push_back("/lib/ld-aster-x86_64.so.1");
+    CmdArgs.push_back("/system/libexec/ld.so");
   }
   if (!Relocatable) {
     CmdArgs.push_back("-T");
