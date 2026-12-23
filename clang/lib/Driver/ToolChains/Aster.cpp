@@ -48,6 +48,10 @@ void aster::Linker::ConstructJob(Compilation &C, const JobAction &JA,
     CmdArgs.push_back("/system/libexec/ld.so");
   }
   if (!Relocatable) {
+    // Like OpenBSD, publish the unwind index for executable and shared links.
+    CmdArgs.push_back("--eh-frame-hdr");
+  }
+  if (!Relocatable && !Shared) {
     CmdArgs.push_back("-T");
     CmdArgs.push_back(Args.MakeArgString(D.SysRoot + "/usr/lib/aster.ld"));
   }
@@ -67,7 +71,8 @@ void aster::Linker::ConstructJob(Compilation &C, const JobAction &JA,
     CmdArgs.push_back(
         Args.MakeArgString(D.SysRoot + "/usr/lib/aster_elf_note.o"));
     CmdArgs.push_back(Args.MakeArgString(D.SysRoot + "/usr/lib/crti.o"));
-    CmdArgs.push_back(Args.MakeArgString(D.SysRoot + "/usr/lib/crtbegin.o"));
+    CmdArgs.push_back(Args.MakeArgString(
+        D.SysRoot + (Shared ? "/usr/lib/crtbeginS.o" : "/usr/lib/crtbegin.o")));
   }
 
   Args.addAllArgs(CmdArgs,
@@ -88,7 +93,8 @@ void aster::Linker::ConstructJob(Compilation &C, const JobAction &JA,
 
   if (!Args.hasArg(options::OPT_nostdlib, options::OPT_nostartfiles,
                    options::OPT_r)) {
-    CmdArgs.push_back(Args.MakeArgString(D.SysRoot + "/usr/lib/crtend.o"));
+    CmdArgs.push_back(Args.MakeArgString(
+        D.SysRoot + (Shared ? "/usr/lib/crtendS.o" : "/usr/lib/crtend.o")));
     CmdArgs.push_back(Args.MakeArgString(D.SysRoot + "/usr/lib/crtn.o"));
   }
 

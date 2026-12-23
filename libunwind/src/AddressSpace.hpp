@@ -72,6 +72,10 @@ namespace libunwind {
 
 #elif defined(_LIBUNWIND_SUPPORT_DWARF_UNWIND) && defined(_LIBUNWIND_IS_BAREMETAL)
 
+#if defined(_LIBUNWIND_USE_DL_ITERATE_PHDR)
+#include <link.h>
+#endif
+
 // When statically linked on bare-metal, the symbols for the EH table are looked
 // up without going through the dynamic loader.
 
@@ -397,6 +401,9 @@ struct _LIBUNWIND_HIDDEN dl_iterate_cb_data {
   LocalAddressSpace *addressSpace;
   UnwindInfoSections *sects;
   uintptr_t targetAddr;
+#if defined(_LIBUNWIND_IS_BAREMETAL)
+  bool sawImage = false;
+#endif
 };
 
 #if defined(_LIBUNWIND_USE_FRAME_HEADER_CACHE)
@@ -456,6 +463,9 @@ static bool checkForUnwindInfoSegment(const Elf_Phdr *phdr, size_t image_base,
 static int findUnwindSectionsByPhdr(struct dl_phdr_info *pinfo,
                                     size_t pinfo_size, void *data) {
   auto cbdata = static_cast<dl_iterate_cb_data *>(data);
+#if defined(_LIBUNWIND_IS_BAREMETAL)
+  cbdata->sawImage = true;
+#endif
   if (pinfo->dlpi_phnum == 0 || cbdata->targetAddr < pinfo->dlpi_addr)
     return 0;
 #if defined(_LIBUNWIND_USE_FRAME_HEADER_CACHE)
@@ -534,6 +544,16 @@ inline bool LocalAddressSpace::findUnwindSections(
   }
 
 #elif defined(_LIBUNWIND_SUPPORT_DWARF_UNWIND) && defined(_LIBUNWIND_IS_BAREMETAL)
+#if defined(_LIBUNWIND_USE_DL_ITERATE_PHDR)
+  // Use the startup loader's bounded ELF snapshot when present. Static Aster
+  // programs retain the linker-symbol path below; they have no loader snapshot.
+  dl_iterate_cb_data cb_data = {this, &info, static_cast<pint_t>(targetAddr)};
+  int found = dl_iterate_phdr(findUnwindSectionsByPhdr, &cb_data);
+  if (found)
+    return true;
+  if (cb_data.sawImage)
+    return false;
+#endif
   info.dso_base = 0;
   // Bare metal is statically linked, so no need to ask the dynamic loader
   info.dwarf_section_length = (size_t)(&__eh_frame_end - &__eh_frame_start);

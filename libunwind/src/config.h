@@ -38,6 +38,10 @@
     #define _LIBUNWIND_SUPPORT_DWARF_UNWIND 1
   #endif
 #elif defined(_LIBUNWIND_IS_BAREMETAL)
+  // Aster also publishes immutable startup images for dynamically linked apps.
+  #if defined(__aster__)
+    #define _LIBUNWIND_USE_DL_ITERATE_PHDR 1
+  #endif
   #if !defined(_LIBUNWIND_ARM_EHABI)
     #define _LIBUNWIND_SUPPORT_DWARF_UNWIND 1
     #define _LIBUNWIND_SUPPORT_DWARF_INDEX 1
