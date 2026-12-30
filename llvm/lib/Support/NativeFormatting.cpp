@@ -222,8 +222,8 @@ void llvm::write_double(raw_ostream &S, double N, FloatStyle Style,
         if (cs == '+' || cs == '-') {
           int c1 = buf[len - 2];
           int c0 = buf[len - 1];
-          if (isdigit(static_cast<unsigned char>(c1)) &&
-              isdigit(static_cast<unsigned char>(c0))) {
+          if (llvm::isDigit(static_cast<unsigned char>(c1)) &&
+              llvm::isDigit(static_cast<unsigned char>(c0))) {
             // Trim leading '0': "...e+012" -> "...e+12\0"
             buf[len - 3] = c1;
             buf[len - 2] = c0;

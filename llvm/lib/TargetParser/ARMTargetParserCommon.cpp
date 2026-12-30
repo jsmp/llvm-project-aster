@@ -10,6 +10,7 @@
 //
 //===----------------------------------------------------------------------===//
 
+#include "llvm/ADT/StringExtras.h"
 #include "llvm/TargetParser/ARMTargetParserCommon.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/StringSwitch.h"
@@ -97,7 +98,7 @@ StringRef ARM::getCanonicalArchName(StringRef Arch) {
   // Only match non-marketing names
   if (offset != StringRef::npos) {
     // Must start with 'vN'.
-    if (A.size() >= 2 && (A[0] != 'v' || !std::isdigit(A[1])))
+    if (A.size() >= 2 && (A[0] != 'v' || !llvm::isDigit(A[1])))
       return Error;
     // Can't have an extra 'eb'.
     if (A.contains("eb"))

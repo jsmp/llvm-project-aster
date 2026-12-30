@@ -15,6 +15,7 @@
 #include "llvm/IR/Module.h"
 #include "llvm/Support/CommandLine.h"
 #include "llvm/Support/Debug.h"
+#include "llvm/Support/Format.h"
 #include "llvm/Support/raw_ostream.h"
 #include <iomanip>
 #include <sstream>
@@ -87,9 +88,16 @@ static std::string getStatString(const char *Msg, int32_t Fraction, int32_t All,
   if (All != 0)
     Result = 100 * static_cast<double>(Fraction) / All;
 
+#if !defined(_LIBCPP_HAS_LOCALIZATION) || _LIBCPP_HAS_LOCALIZATION
   std::stringstream Str;
   Str << std::setprecision(4) << Msg << ": " << Fraction << " [" << Result
       << "% of " << PercentageOfMsg << "]";
+#else
+  std::string Storage;
+  llvm::raw_string_ostream Str(Storage);
+  Str << Msg << ": " << Fraction << " [" << llvm::format("%.4g", Result)
+      << "% of " << PercentageOfMsg << "]";
+#endif
   if (LineEnd)
     Str << "\n";
   return Str.str();

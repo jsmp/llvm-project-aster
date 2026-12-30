@@ -872,7 +872,7 @@ private:
       MsgOs << "is out of the accepted range; It ";
     VC->describe(ValueConstraint::Violation, Call, C.getState(), Summary,
                  MsgOs);
-    Msg[0] = toupper(Msg[0]);
+    Msg[0] = llvm::toUpper(Msg[0]);
     auto R = std::make_unique<PathSensitiveBugReport>(BT_InvalidArg, Msg, N);
 
     for (ArgNo ArgN : VC->getArgsToTrack()) {

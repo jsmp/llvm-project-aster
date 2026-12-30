@@ -19,6 +19,7 @@
 #include "clang/Driver/Driver.h"
 #include "clang/Driver/MultilibBuilder.h"
 #include "clang/Options/Options.h"
+#include "llvm/Support/raw_ostream.h"
 #include "llvm/ADT/StringExtras.h"
 #include "llvm/Option/ArgList.h"
 #include "llvm/Support/Path.h"
@@ -277,7 +278,8 @@ findMultilibsFromYAML(const ToolChain &TC, const Driver &D,
                               &CustomFlagsMacroDefines))
     return;
   D.Diag(clang::diag::warn_drv_missing_multilib) << llvm::join(Flags, " ");
-  std::stringstream ss;
+  std::string ssStorage;
+  llvm::raw_string_ostream ss(ssStorage);
 
   // If multilib selection didn't complete successfully, report a list
   // of all the configurations the user could have provided.

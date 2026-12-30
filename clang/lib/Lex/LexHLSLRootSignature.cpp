@@ -16,7 +16,7 @@ using TokenKind = RootSignatureToken::Kind;
 // Lexer Definitions
 
 static bool isNumberChar(char C) {
-  return isdigit(C)                                      // integer support
+  return llvm::isDigit(C)                                      // integer support
          || C == '.'                                     // float support
          || C == 'e' || C == 'E' || C == '-' || C == '+' // exponent support
          || C == 'f' || C == 'F'; // explicit float support
@@ -24,7 +24,7 @@ static bool isNumberChar(char C) {
 
 RootSignatureToken RootSignatureLexer::lexToken() {
   // Discard any leading whitespace
-  advanceBuffer(Buffer.take_while(isspace).size());
+  advanceBuffer(Buffer.take_while(llvm::isSpace).size());
 
   if (isEndOfBuffer())
     return RootSignatureToken(TokenKind::end_of_stream, LocOffset);
@@ -48,11 +48,11 @@ RootSignatureToken RootSignatureLexer::lexToken() {
   }
 
   // Number literal
-  if (isdigit(C) || C == '.') {
+  if (llvm::isDigit(C) || C == '.') {
     Result.NumSpelling = Buffer.take_while(isNumberChar);
 
     // If all values are digits then we have an int literal
-    bool IsInteger = Result.NumSpelling.find_if_not(isdigit) == StringRef::npos;
+    bool IsInteger = Result.NumSpelling.find_if_not(llvm::isDigit) == StringRef::npos;
 
     Result.TokKind =
         IsInteger ? TokenKind::int_literal : TokenKind::float_literal;
@@ -70,7 +70,7 @@ RootSignatureToken RootSignatureLexer::lexToken() {
   char NextC = Buffer[1];
 
   // Registers: [tsub][0-9+]
-  if ((C == 't' || C == 's' || C == 'u' || C == 'b') && isdigit(NextC)) {
+  if ((C == 't' || C == 's' || C == 'u' || C == 'b') && llvm::isDigit(NextC)) {
     // Convert character to the register type.
     switch (C) {
     case 'b':
@@ -100,7 +100,7 @@ RootSignatureToken RootSignatureLexer::lexToken() {
 
   // Keywords and Enums:
   StringRef TokSpelling =
-      Buffer.take_while([](char C) { return isalnum(C) || C == '_'; });
+      Buffer.take_while([](char C) { return llvm::isAlnum(C) || C == '_'; });
 
   // Define a large string switch statement for all the keywords and enums
   auto Switch = llvm::StringSwitch<TokenKind>(TokSpelling);

@@ -12,6 +12,7 @@
 #include "clang/AST/DeclCXX.h"
 #include "clang/Basic/SourceManager.h"
 #include "clang/Lex/Lexer.h"
+#include "llvm/Support/raw_ostream.h"
 #include "llvm/ADT/StringRef.h"
 #include "llvm/ADT/Twine.h"
 #include "llvm/Support/LineIterator.h"
@@ -155,7 +156,8 @@ static std::string NormalizeLine(const SourceManager &SM, const FullSourceLoc &L
               Buffer->getBufferStart(), BufferPos, Buffer->getBufferEnd());
 
   size_t NextStart = 0;
-  std::ostringstream LineBuff;
+  std::string LineBuffStorage;
+  llvm::raw_string_ostream LineBuff(LineBuffStorage);
   while (!Lexer.LexFromRawLexer(Token) && NextStart < 2) {
     if (Token.isAtStartOfLine() && NextStart++ > 0)
       continue;

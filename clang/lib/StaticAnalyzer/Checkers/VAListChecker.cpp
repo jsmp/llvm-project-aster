@@ -18,6 +18,7 @@
 #include "clang/StaticAnalyzer/Core/PathSensitive/CallDescription.h"
 #include "clang/StaticAnalyzer/Core/PathSensitive/CallEvent.h"
 #include "clang/StaticAnalyzer/Core/PathSensitive/CheckerContext.h"
+#include "llvm/ADT/StringExtras.h"
 #include "llvm/Support/FormatVariadic.h"
 
 using namespace clang;
@@ -346,7 +347,7 @@ void VAListChecker::checkVAListCopyCall(const CallEvent &Call,
   }
   if (State2 != VAListState::Initialized && State2 != VAListState::Unknown) {
     std::string Msg = formatv("{0} va_list is copied", describeState(State2));
-    Msg[0] = toupper(Msg[0]);
+    Msg[0] = llvm::toUpper(Msg[0]);
     reportUninitializedAccess(Arg2, Msg, C);
     return;
   }

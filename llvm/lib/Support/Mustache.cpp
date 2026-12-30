@@ -9,6 +9,7 @@
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/Support/Debug.h"
 #include "llvm/Support/raw_ostream.h"
+#include "llvm/Support/Format.h"
 #include <cctype>
 #include <sstream>
 
@@ -675,9 +676,13 @@ static void toMustacheString(const json::Value &Data, raw_ostream &OS) {
     return;
   case json::Value::Number: {
     auto Num = *Data.getAsNumber();
+#if !defined(_LIBCPP_HAS_LOCALIZATION) || _LIBCPP_HAS_LOCALIZATION
     std::ostringstream SS;
     SS << Num;
     OS << SS.str();
+#else
+    OS << llvm::format("%g", Num);
+#endif
     return;
   }
   case json::Value::String: {

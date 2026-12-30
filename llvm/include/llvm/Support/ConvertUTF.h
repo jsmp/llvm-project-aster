@@ -233,6 +233,7 @@ class StringRef;
 LLVM_ABI bool ConvertUTF8toWide(unsigned WideCharWidth, llvm::StringRef Source,
                                 char *&ResultPtr, const UTF8 *&ErrorPtr);
 
+#if !defined(_LIBCPP_HAS_WIDE_CHARACTERS) || _LIBCPP_HAS_WIDE_CHARACTERS
 /**
 * Converts a UTF-8 StringRef to a std::wstring.
 * \return true on success.
@@ -251,6 +252,8 @@ LLVM_ABI bool ConvertUTF8toWide(const char *Source, std::wstring &Result);
 */
 LLVM_ABI bool convertWideToUTF8(const std::wstring &Source,
                                 std::string &Result);
+
+#endif
 
 /**
  * Convert an Unicode code point to UTF8 sequence.

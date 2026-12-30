@@ -4778,7 +4778,7 @@ void Sema::AddModeAttr(Decl *D, const AttributeCommonInfo &CI,
     size_t StrSize = Str.size();
     size_t VectorStringLength = 0;
     while ((VectorStringLength + 1) < StrSize &&
-           isdigit(Str[VectorStringLength + 1]))
+           llvm::isDigit(Str[VectorStringLength + 1]))
       ++VectorStringLength;
     if (VectorStringLength &&
         !Str.substr(1, VectorStringLength).getAsInteger(10, VectorSize) &&

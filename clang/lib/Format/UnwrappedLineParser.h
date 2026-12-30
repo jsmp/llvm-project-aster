@@ -431,7 +431,9 @@ struct UnwrappedLineNode {
   SmallVector<UnwrappedLine, 0> Children;
 };
 
+#if !defined(_LIBCPP_HAS_LOCALIZATION) || _LIBCPP_HAS_LOCALIZATION
 std::ostream &operator<<(std::ostream &Stream, const UnwrappedLine &Line);
+#endif
 
 } // end namespace format
 } // end namespace clang

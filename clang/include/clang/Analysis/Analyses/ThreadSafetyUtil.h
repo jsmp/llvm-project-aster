@@ -351,9 +351,11 @@ private:
   VectorData *Data = nullptr;
 };
 
+#if !defined(_LIBCPP_HAS_LOCALIZATION) || _LIBCPP_HAS_LOCALIZATION
 inline std::ostream& operator<<(std::ostream& ss, const StringRef str) {
   return ss.write(str.data(), str.size());
 }
+#endif
 
 } // namespace threadSafety
 } // namespace clang

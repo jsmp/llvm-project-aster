@@ -32,7 +32,7 @@
 #include "llvm/Support/FormatVariadic.h"
 
 #include <functional>
-#include <sstream>
+#include "llvm/Support/raw_ostream.h"
 
 namespace llvm {
 class ModuleSlotTracker;
@@ -323,7 +323,8 @@ struct DOTGraphTraits<DOTFuncInfo *> : public DefaultDOTGraphTraits {
   }
 
   std::string getNodeAttributes(const BasicBlock *Node, DOTFuncInfo *CFGInfo) {
-    std::stringstream Attrs;
+    std::string Storage;
+    llvm::raw_string_ostream Attrs(Storage);
 
     if (auto NodeIdFmt = CFGInfo->getNodeIdFormatter())
       if (auto NodeId = (*NodeIdFmt)(Node))

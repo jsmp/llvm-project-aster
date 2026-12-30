@@ -91,9 +91,16 @@ inline bool partiallyMatches(const til::SExpr *E1, const til::SExpr *E2) {
 }
 
 inline std::string toString(const til::SExpr *E) {
+#if !defined(_LIBCPP_HAS_LOCALIZATION) || _LIBCPP_HAS_LOCALIZATION
   std::stringstream ss;
   til::StdPrinter::print(E, ss);
   return ss.str();
+#else
+  std::string Storage;
+  llvm::raw_string_ostream SS(Storage);
+  til::RawPrinter::print(E, SS);
+  return Storage;
+#endif
 }
 
 }  // namespace sx

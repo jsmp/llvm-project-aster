@@ -299,7 +299,8 @@ void MCDecodedPseudoProbe::getInlineContext(
 
 std::string MCDecodedPseudoProbe::getInlineContextStr(
     const GUIDProbeFunctionMap &GUID2FuncMAP) const {
-  std::ostringstream OContextStr;
+  std::string OContextStrStorage;
+  llvm::raw_string_ostream OContextStr(OContextStrStorage);
   SmallVector<MCPseudoProbeFrameLocation, 16> ContextStack;
   getInlineContext(ContextStack, GUID2FuncMAP);
   for (auto &Cxt : ContextStack) {

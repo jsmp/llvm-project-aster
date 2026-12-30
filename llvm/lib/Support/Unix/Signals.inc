@@ -874,7 +874,7 @@ void llvm::sys::PrintStackTrace(raw_ostream &OS, int Depth) {
   OS << "Stack dump without symbol names (ensure you have llvm-symbolizer in "
         "your PATH or set the environment var `LLVM_SYMBOLIZER_PATH` to point "
         "to it):\n";
-#if HAVE_DLOPEN && !defined(_AIX)
+#if HAVE_DLOPEN && !defined(_AIX) && !defined(__aster__)
   int width = 0;
   for (int i = 0; i < depth; ++i) {
     Dl_info dlinfo;
@@ -928,6 +928,11 @@ void llvm::sys::PrintStackTrace(raw_ostream &OS, int Depth) {
   }
 #elif defined(HAVE_BACKTRACE)
   backtrace_symbols_fd(StackTrace, Depth, STDERR_FILENO);
+#else
+  // Aster has dlopen but no dladdr. Retain the raw addresses for diagnosis.
+  for (int I = 0; I < Depth; ++I)
+    OS << format("%-2d %#0*lx\n", I, (int)(sizeof(void *) * 2) + 2,
+                 (unsigned long)StackTrace[I]);
 #endif
 #endif
 #endif

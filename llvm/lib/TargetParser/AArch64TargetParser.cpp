@@ -11,6 +11,7 @@
 //
 //===----------------------------------------------------------------------===//
 
+#include "llvm/ADT/StringExtras.h"
 #include "llvm/TargetParser/AArch64TargetParser.h"
 #include "llvm/Support/Debug.h"
 #include "llvm/Support/Format.h"
@@ -28,7 +29,7 @@ using namespace llvm;
 #include "llvm/TargetParser/AArch64TargetParserDef.inc"
 
 static unsigned checkArchVersion(llvm::StringRef Arch) {
-  if (Arch.size() >= 2 && Arch[0] == 'v' && std::isdigit(Arch[1]))
+  if (Arch.size() >= 2 && Arch[0] == 'v' && llvm::isDigit(Arch[1]))
     return (Arch[1] - 48);
   return 0;
 }

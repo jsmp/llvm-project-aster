@@ -57,7 +57,9 @@ private:
   duration MinWait;
   duration MaxWait;
   time_point EndTime;
+#if !defined(_LIBCPP_HAS_RANDOM_DEVICE) || _LIBCPP_HAS_RANDOM_DEVICE
   std::random_device RandDev;
+#endif
   int64_t CurrentMultiplier = 1;
 };
 
