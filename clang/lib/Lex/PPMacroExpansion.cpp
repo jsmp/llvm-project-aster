@@ -1729,12 +1729,25 @@ void Preprocessor::ExpandBuiltinMacro(Token &Tok) {
     // MSVC, ICC, GCC, VisualAge C++ extension.  The generated string should be
     // of the form "Ddd Mmm dd hh::mm::ss yyyy", which is returned by asctime.
     std::string Result;
+#if !defined(_LIBCPP_HAS_LOCALIZATION) || _LIBCPP_HAS_LOCALIZATION
     std::stringstream TmpStream;
     TmpStream.imbue(std::locale("C"));
+    auto FormatTimestamp = [&](const std::tm *TM) {
+      if (TM)
+        TmpStream << std::put_time(TM, "%a %b %e %T %Y");
+    };
+#else
+    // Aster's C locale is fixed; use its bounded strftime implementation.
+    auto FormatTimestamp = [&](const std::tm *TM) {
+      char Buffer[64];
+      if (TM && std::strftime(Buffer, sizeof(Buffer), "%a %b %e %H:%M:%S %Y", TM))
+        Result = Buffer;
+    };
+#endif
     if (getPreprocessorOpts().SourceDateEpoch) {
       time_t TT = *getPreprocessorOpts().SourceDateEpoch;
       std::tm *TM = std::gmtime(&TT);
-      TmpStream << std::put_time(TM, "%a %b %e %T %Y");
+      FormatTimestamp(TM);
     } else {
       // Get the file that we are lexing out of.  If we're currently lexing from
       // a macro, dig into the include stack.
@@ -1744,10 +1757,12 @@ void Preprocessor::ExpandBuiltinMacro(Token &Tok) {
       if (CurFile) {
         time_t TT = CurFile->getModificationTime();
         struct tm *TM = localtime(&TT);
-        TmpStream << std::put_time(TM, "%a %b %e %T %Y");
+        FormatTimestamp(TM);
       }
     }
+#if !defined(_LIBCPP_HAS_LOCALIZATION) || _LIBCPP_HAS_LOCALIZATION
     Result = TmpStream.str();
+#endif
     if (Result.empty())
       Result = "??? ??? ?? ??:??:?? ????";
     OS << '"' << Result << '"';

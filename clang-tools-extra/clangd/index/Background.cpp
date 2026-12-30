@@ -39,6 +39,7 @@
 #include "llvm/ADT/StringRef.h"
 #include "llvm/Support/Error.h"
 #include "llvm/Support/Path.h"
+#include "llvm/Support/RandomNumberGenerator.h"
 #include "llvm/Support/Threading.h"
 #include "llvm/Support/xxhash.h"
 
@@ -136,8 +137,17 @@ BackgroundQueue::Task BackgroundIndex::changedFilesTask(
 
     auto NeedsReIndexing = loadProject(std::move(ChangedFiles));
     // Run indexing for files that need to be updated.
+#if !defined(_LIBCPP_HAS_RANDOM_DEVICE) || _LIBCPP_HAS_RANDOM_DEVICE
     std::shuffle(NeedsReIndexing.begin(), NeedsReIndexing.end(),
                  std::mt19937(std::random_device{}()));
+#else
+    unsigned Seed;
+    if (auto EC = llvm::getRandomBytes(&Seed, sizeof(Seed)))
+      vlog("Skipping indexing shuffle: {0}", EC.message());
+    else
+      std::shuffle(NeedsReIndexing.begin(), NeedsReIndexing.end(),
+                   std::mt19937(Seed));
+#endif
     std::vector<BackgroundQueue::Task> Tasks;
     Tasks.reserve(NeedsReIndexing.size());
     for (const auto &File : NeedsReIndexing)
