@@ -17,6 +17,7 @@
 #include "llvm/Support/raw_ostream.h"
 #include <iosfwd>
 
+#if !defined(_LIBCPP_HAS_LOCALIZATION) || _LIBCPP_HAS_LOCALIZATION
 namespace llvm {
 
 /// raw_os_ostream - A raw_ostream that writes to an std::ostream.  This is a
@@ -38,5 +39,6 @@ public:
 };
 
 } // end llvm namespace
+#endif
 
 #endif

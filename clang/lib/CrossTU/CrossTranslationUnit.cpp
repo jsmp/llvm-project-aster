@@ -216,7 +216,8 @@ parseCrossTUIndex(StringRef IndexPath) {
 
 std::string
 createCrossTUIndexString(const llvm::StringMap<std::string> &Index) {
-  std::ostringstream Result;
+  std::string ResultStorage;
+  llvm::raw_string_ostream Result(ResultStorage);
   for (const auto &E : Index)
     Result << E.getKey().size() << ':' << E.getKey().str() << ' '
            << E.getValue() << '\n';

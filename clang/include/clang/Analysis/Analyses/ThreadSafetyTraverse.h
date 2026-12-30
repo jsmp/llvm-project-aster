@@ -22,6 +22,7 @@
 #include "clang/Basic/LLVM.h"
 #include "llvm/ADT/StringRef.h"
 #include "llvm/Support/Casting.h"
+#include "llvm/Support/raw_ostream.h"
 #include <cstdint>
 #include <ostream>
 
@@ -919,7 +920,11 @@ protected:
   }
 };
 
+#if !defined(_LIBCPP_HAS_LOCALIZATION) || _LIBCPP_HAS_LOCALIZATION
 class StdPrinter : public PrettyPrinter<StdPrinter, std::ostream> {};
+#else
+class RawPrinter : public PrettyPrinter<RawPrinter, llvm::raw_ostream> {};
+#endif
 
 } // namespace til
 } // namespace threadSafety

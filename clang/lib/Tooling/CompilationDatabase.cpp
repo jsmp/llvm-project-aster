@@ -73,7 +73,8 @@ CompilationDatabase::loadFromDirectory(StringRef BuildDirectory,
 static std::unique_ptr<CompilationDatabase>
 findCompilationDatabaseFromDirectory(StringRef Directory,
                                      std::string &ErrorMessage) {
-  std::stringstream ErrorStream;
+  std::string ErrorStreamStorage;
+  llvm::raw_string_ostream ErrorStream(ErrorStreamStorage);
   bool HasErrorMessage = false;
   while (!Directory.empty()) {
     std::string LoadErrorMessage;

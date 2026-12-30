@@ -87,11 +87,13 @@ private:
 
 } // end anonymous namespace
 
+#if !defined(_LIBCPP_HAS_LOCALIZATION) || _LIBCPP_HAS_LOCALIZATION
 std::ostream &operator<<(std::ostream &Stream, const UnwrappedLine &Line) {
   llvm::raw_os_ostream OS(Stream);
   printLine(OS, Line);
   return Stream;
 }
+#endif
 
 class ScopedLineState {
 public:
