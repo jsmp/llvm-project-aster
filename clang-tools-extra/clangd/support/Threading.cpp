@@ -104,9 +104,16 @@ void AsyncTaskRunner::runAsync(const llvm::Twine &Name,
   };
 
   // Ensure our worker threads have big enough stacks to run clang.
+#if defined(__aster__)
+  // Aster reserves an 8 MiB guarded stack per thread by default. Its pthread
+  // API does not support custom stack sizes yet; keep the default reservation
+  // rather than requesting an unsupported attribute and aborting on didOpen.
+  llvm::thread Thread(std::optional<unsigned>{}, std::move(Task));
+#else
   llvm::thread Thread(
       /*clang::DesiredStackSize*/ std::optional<unsigned>(8 << 20),
       std::move(Task));
+#endif
   Thread.detach();
 }
 
