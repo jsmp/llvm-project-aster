@@ -618,7 +618,7 @@ bool Parser::parseUnicode(std::string &Out) {
     Out = 0;
     char Bytes[] = {next(), next(), next(), next()};
     for (unsigned char C : Bytes) {
-      if (!std::isxdigit(C))
+      if (!llvm::isHexDigit(C))
         return parseError("Invalid \\u escape sequence");
       Out <<= 4;
       Out |= (C > '9') ? (C & ~0x20) - 'A' + 10 : (C - '0');

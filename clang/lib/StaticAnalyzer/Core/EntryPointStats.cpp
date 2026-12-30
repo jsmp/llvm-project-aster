@@ -72,7 +72,7 @@ static void checkStatName(const EntryPointStat *M) {
       '+', '-', '_', '=', ':', '(',  ')', '@', '!', '~',
       '$', '%', '^', '&', '*', '\'', ';', '<', '>', '/'};
   for (unsigned char C : M->name()) {
-    if (!std::isalnum(C) && !llvm::is_contained(AllowedSpecialChars, C)) {
+    if (!llvm::isAlnum(C) && !llvm::is_contained(AllowedSpecialChars, C)) {
       llvm::errs() << "Stat name \"" << M->name() << "\" contains character '"
                    << C << "' (" << static_cast<int>(C)
                    << ") that is not allowed.";

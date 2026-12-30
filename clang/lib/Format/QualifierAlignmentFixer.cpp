@@ -14,6 +14,7 @@
 
 #include "QualifierAlignmentFixer.h"
 #include "FormatToken.h"
+#include "llvm/ADT/StringExtras.h"
 #include "llvm/Support/Debug.h"
 #include "llvm/Support/Regex.h"
 
@@ -100,13 +101,13 @@ static void insertQualifierBefore(const SourceManager &SourceMgr,
 static bool endsWithSpace(const std::string &s) {
   if (s.empty())
     return false;
-  return isspace(s.back());
+  return llvm::isSpace(s.back());
 }
 
 static bool startsWithSpace(const std::string &s) {
   if (s.empty())
     return false;
-  return isspace(s.front());
+  return llvm::isSpace(s.front());
 }
 
 static void rotateTokens(const SourceManager &SourceMgr,

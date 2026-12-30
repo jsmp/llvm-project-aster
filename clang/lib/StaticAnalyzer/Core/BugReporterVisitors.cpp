@@ -3089,7 +3089,7 @@ PathDiagnosticPieceRef ConditionBRVisitor::VisitTrueTest(
 
   // Convert 'field ...' to 'Field ...' if it is a MemberExpr.
   std::string Message = std::string(Out.str());
-  Message[0] = toupper(Message[0]);
+  Message[0] = llvm::toUpper(Message[0]);
 
   // If we know the value create a pop-up note to the value part of 'BExpr'.
   if (!IsAssuming) {

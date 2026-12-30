@@ -72,7 +72,7 @@ namespace {
     if (is_style_windows(style)) {
       // C:
       if (path.size() >= 2 &&
-          std::isalpha(static_cast<unsigned char>(path[0])) && path[1] == ':')
+          llvm::isAlpha(static_cast<unsigned char>(path[0])) && path[1] == ':')
         return path.substr(0, 2);
     }
 

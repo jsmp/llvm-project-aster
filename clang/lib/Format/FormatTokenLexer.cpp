@@ -18,6 +18,7 @@
 #include "clang/Basic/SourceLocation.h"
 #include "clang/Basic/SourceManager.h"
 #include "clang/Format/Format.h"
+#include "llvm/ADT/StringExtras.h"
 #include "llvm/Support/Regex.h"
 
 namespace clang {
@@ -960,7 +961,7 @@ void FormatTokenLexer::handleTableGenNumericLikeIdentifier() {
   // this token, the token is an identifier.
   if (Text.empty() || Text[0] == '+' || Text[0] == '-')
     return;
-  const auto NonDigitPos = Text.find_if([](char C) { return !isdigit(C); });
+  const auto NonDigitPos = Text.find_if([](char C) { return !llvm::isDigit(C); });
   // All the characters are digits
   if (NonDigitPos == StringRef::npos)
     return;
@@ -971,10 +972,10 @@ void FormatTokenLexer::handleTableGenNumericLikeIdentifier() {
     if (FirstNonDigit == 'b' && (TheNext == '0' || TheNext == '1'))
       return;
     // Regarded as hex number.
-    if (FirstNonDigit == 'x' && isxdigit(TheNext))
+    if (FirstNonDigit == 'x' && llvm::isHexDigit(TheNext))
       return;
   }
-  if (isalpha(FirstNonDigit) || FirstNonDigit == '_') {
+  if (llvm::isAlpha(FirstNonDigit) || FirstNonDigit == '_') {
     // This is actually an identifier in TableGen.
     Tok->Tok.setKind(tok::identifier);
     Tok->Tok.setIdentifierInfo(nullptr);
