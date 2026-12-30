@@ -171,6 +171,12 @@ Config Provider::getConfig(const Params &P, DiagnosticCallback DC) const {
   if (!P.Path.empty())
     SPAN_ATTACH(Tracer, "path", P.Path);
   Config C;
+#if defined(__aster__)
+  // Native Aster has bounded VM mappings. Eagerly indexing every standard
+  // library header can exhaust this budget after an otherwise valid request.
+  // Keep the included-header index and allow an explicit config override.
+  C.Index.StandardLibrary = false;
+#endif
   for (const auto &Fragment : getFragments(P, DC))
     Fragment(P, C);
   return C;
