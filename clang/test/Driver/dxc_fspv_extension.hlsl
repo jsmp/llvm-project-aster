@@ -28,6 +28,12 @@
 // FAIL: invalid value 'TEST1' in '-fspv-extension'
 // FAIL: invalid value 'TEST2' in '-fspv-extension'
 
+// Require a nonempty ASCII alphanumeric/underscore suffix, with no trailing junk.
+// RUN: not %clang_dxc -spirv -Tlib_6_7 -### %s -fspv-extension=SPV_ -fspv-extension=SPV_bad-name -fspv-extension=spv_test 2>&1 | FileCheck %s -check-prefix=BAD-SUFFIX
+// BAD-SUFFIX: invalid value 'SPV_' in '-fspv-extension'
+// BAD-SUFFIX: invalid value 'SPV_bad-name' in '-fspv-extension'
+// BAD-SUFFIX: invalid value 'spv_test' in '-fspv-extension'
+
 // If targeting DXIL, the `-spirv-ext` should not be passed to the backend.
 // RUN: %clang_dxc -Tlib_6_7 -### %s 2>&1 | FileCheck %s -check-prefix=DXIL
 // DXIL-NOT: spirv-ext

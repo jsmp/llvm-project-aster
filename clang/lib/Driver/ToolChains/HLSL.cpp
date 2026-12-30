@@ -10,9 +10,9 @@
 #include "clang/Driver/CommonArgs.h"
 #include "clang/Driver/Compilation.h"
 #include "clang/Driver/Job.h"
+#include "llvm/ADT/StringExtras.h"
 #include "llvm/ADT/StringSwitch.h"
 #include "llvm/TargetParser/Triple.h"
-#include <regex>
 
 using namespace clang::driver;
 using namespace clang::driver::tools;
@@ -262,8 +262,11 @@ SmallString<1024> getSpirvExtArg(ArrayRef<std::string> SpvExtensionArgs) {
 }
 
 bool isValidSPIRVExtensionName(const std::string &str) {
-  std::regex pattern("dxc|DXC|khr|KHR|SPV_[a-zA-Z0-9_]+");
-  return std::regex_match(str, pattern);
+  StringRef Name(str);
+  if (Name == "dxc" || Name == "DXC" || Name == "khr" || Name == "KHR")
+    return true;
+  return Name.consume_front("SPV_") && !Name.empty() &&
+         llvm::all_of(Name, [](char C) { return llvm::isAlnum(C) || C == '_'; });
 }
 
 // SPIRV extension names are of the form `SPV_[a-zA-Z0-9_]+`. We want to
