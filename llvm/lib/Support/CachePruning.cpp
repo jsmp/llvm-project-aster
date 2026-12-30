@@ -10,6 +10,7 @@
 //
 //===----------------------------------------------------------------------===//
 
+#include "llvm/ADT/StringExtras.h"
 #include "llvm/Support/CachePruning.h"
 #include "llvm/ADT/StringRef.h"
 #include "llvm/Support/Debug.h"
@@ -109,7 +110,7 @@ llvm::parseCachePruningPolicy(StringRef PolicyStr) {
       Policy.MaxSizePercentageOfAvailableSpace = Size;
     } else if (Key == "cache_size_bytes") {
       uint64_t Mult = 1;
-      switch (tolower(Value.back())) {
+      switch (llvm::toLower(Value.back())) {
       case 'k':
         Mult = 1024;
         Value = Value.drop_back();

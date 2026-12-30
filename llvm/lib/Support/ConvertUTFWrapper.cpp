@@ -234,6 +234,7 @@ bool convertUTF8ToUTF16String(StringRef SrcUTF8,
   return true;
 }
 
+#if !defined(_LIBCPP_HAS_WIDE_CHARACTERS) || _LIBCPP_HAS_WIDE_CHARACTERS
 static_assert(sizeof(wchar_t) == 1 || sizeof(wchar_t) == 2 ||
                   sizeof(wchar_t) == 4,
               "Expected wchar_t to be 1, 2, or 4 bytes");
@@ -302,6 +303,8 @@ bool convertWideToUTF8(const std::wstring &Source, std::string &Result) {
         "Control should never reach this point; see static_assert further up");
   }
 }
+
+#endif
 
 bool IsSingleCodeUnitUTF8Codepoint(unsigned V) { return V <= 0x7F; }
 

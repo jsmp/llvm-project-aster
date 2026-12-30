@@ -16,6 +16,7 @@
 #include "clang/Basic/Diagnostic.h"
 #include "clang/Basic/SourceLocation.h"
 
+#include "llvm/ADT/StringExtras.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/StringRef.h"
 #include "llvm/ADT/StringSwitch.h"
@@ -71,7 +72,7 @@ public:
   RootSignatureToken peekNextToken();
 
   bool isEndOfBuffer() {
-    advanceBuffer(Buffer.take_while(isspace).size());
+    advanceBuffer(Buffer.take_while(llvm::isSpace).size());
     return Buffer.empty();
   }
 
