@@ -349,19 +349,6 @@ bool DirectoryBasedGlobalCompilationDatabase::DirectoryCache::load(
   return true;
 }
 
-DirectoryBasedGlobalCompilationDatabase::
-    DirectoryBasedGlobalCompilationDatabase(const Options &Opts)
-    : GlobalCompilationDatabase(Opts.FallbackWorkingDirectory), Opts(Opts),
-      Broadcaster(std::make_unique<BroadcastThread>(*this)) {
-  if (!this->Opts.ContextProvider)
-    this->Opts.ContextProvider = [](llvm::StringRef) {
-      return Context::current().clone();
-    };
-}
-
-DirectoryBasedGlobalCompilationDatabase::
-    ~DirectoryBasedGlobalCompilationDatabase() = default;
-
 std::optional<tooling::CompileCommand>
 DirectoryBasedGlobalCompilationDatabase::getCompileCommand(PathRef File) const {
   CDBLookupRequest Req;
@@ -565,6 +552,19 @@ public:
     Thread.join();
   }
 };
+
+DirectoryBasedGlobalCompilationDatabase::
+    DirectoryBasedGlobalCompilationDatabase(const Options &Opts)
+    : GlobalCompilationDatabase(Opts.FallbackWorkingDirectory), Opts(Opts),
+      Broadcaster(std::make_unique<BroadcastThread>(*this)) {
+  if (!this->Opts.ContextProvider)
+    this->Opts.ContextProvider = [](llvm::StringRef) {
+      return Context::current().clone();
+    };
+}
+
+DirectoryBasedGlobalCompilationDatabase::
+    ~DirectoryBasedGlobalCompilationDatabase() = default;
 
 // The DirBasedCDB associates each file with a specific CDB.
 // When a CDB is discovered, it may claim to describe files that we associate
