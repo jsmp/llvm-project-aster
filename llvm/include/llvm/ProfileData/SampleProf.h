@@ -33,7 +33,7 @@
 #include <list>
 #include <map>
 #include <set>
-#include <sstream>
+#include "llvm/Support/raw_ostream.h"
 #include <string>
 #include <system_error>
 #include <unordered_map>
@@ -511,7 +511,8 @@ struct SampleContextFrame {
   }
 
   std::string toString(bool OutputLineLocation) const {
-    std::ostringstream OContextStr;
+    std::string Storage;
+    llvm::raw_string_ostream OContextStr(Storage);
     OContextStr << Func.str();
     if (OutputLineLocation) {
       OContextStr << ":" << Location.LineOffset;
@@ -650,7 +651,8 @@ public:
 
   static std::string getContextString(SampleContextFrames Context,
                                       bool IncludeLeafLineLocation = false) {
-    std::ostringstream OContextStr;
+    std::string Storage;
+    llvm::raw_string_ostream OContextStr(Storage);
     for (uint32_t I = 0; I < Context.size(); I++) {
       if (OContextStr.str().size()) {
         OContextStr << " @ ";
